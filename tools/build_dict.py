@@ -14,11 +14,14 @@ import json, re, unicodedata, pathlib, sys
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 SOURCE = RACINE / 'node_modules/an-array-of-french-words/index.json'
 SEUIL_COURANT = 3.0
-EXCLUS = {  # mots jugés déplacés pour un jeu tout public
-    'CON', 'CONS', 'CONNE', 'CONNES', 'PUTE', 'PUTES', 'BITE', 'BITES', 'NIQUE', 'NIQUER',
-    'ENCULE', 'ENCULES', 'SALOPE', 'SALOPES', 'NEGRE', 'NEGRES', 'BOUGNOULE', 'PEDE', 'PEDES',
-    'TAPETTE', 'TAPETTES', 'CHIER', 'MERDE', 'MERDES', 'COUILLE', 'COUILLES',
-}
+# Mots grossiers ou injurieux exclus (jeu tout public). Motifs ancrés au début du mot.
+EXCLUS = re.compile(
+    r'^(PUTAIN|PUTES?$|PUTASS|ENCUL|NIQU|CONNARD|CONNASS|CONS?$|CONNES?$|COUILL|MERD|EMMERD|DEMERD|'
+    r'ENFOIR|BOUGNOUL|BICOT|YOUPIN|GOUINE|TAPETTES?$|NEGRES?$|NEGRESSES?$|BITES?$|CHIER|CHIASS|CHIOTT|'
+    r'FOUTRE|FOUTU|NICHON|NIBARD|BIROUTE|BRANLETTE|BRANLEUR|BRANLEUSE|ZOBS?$|PEDES?$|PEDOQUE|BORDEL|'
+    r'SALOPES?$|SALOPARD|SALOPERIE|SALAUD|ENFLURE|BATARD|CUL$|CULS$|TROUDUC|PINE$|PINES$|'
+    r'CHATTES?$|TEUB|KEUF|NAZI|SODOMI|PORNO|SUCEUR|SUCEUSE|PISSES?$|PISSER|PISSEUR|PISSEUSE|CRETINE?S?$|GOGOLS?$|MONGOL)'
+)
 
 def norm(s: str) -> str:
     s = s.replace('œ', 'oe').replace('Œ', 'OE').replace('æ', 'ae').replace('Æ', 'AE')
@@ -45,7 +48,7 @@ def main():
     freq = {}
     for mot in brut:
         n = norm(mot)
-        if not re.fullmatch('[A-Z]{3,10}', n) or re.search('Q(?!U)', n) or n in EXCLUS:
+        if not re.fullmatch('[A-Z]{3,10}', n) or re.search('Q(?!U)', n) or EXCLUS.match(n):
             continue
         freq[n] = max(freq.get(n, 0.0), zipf_frequency(mot, 'fr'))
     tous = sorted(freq)

@@ -20,10 +20,10 @@ describe('Dictionnaire', () => {
   it('contient le vocabulaire français courant (accents retirés)', () => {
     const { mots } = dicos();
     expect(mots.taille).toBeGreaterThan(150_000);
-    for (const m of ['MAISON', 'ECOLE', 'COEUR', 'ETRE', 'FORET', 'NOEL', 'QUAI', 'CHANTIONS', 'ZEBRE', 'ARBRE']) {
+    for (const m of ['MAISON', 'ECOLE', 'COEUR', 'ETRE', 'FORET', 'NOEL', 'QUAI', 'CHANTIONS', 'ZEBRE', 'ARBRE', 'SALOPETTE', 'PISSENLIT']) {
       expect(mots.contient(m), m).toBe(true);
     }
-    for (const m of ['XQZT', 'MAISONN', 'KEVERBE', 'AB']) expect(mots.contient(m), m).toBe(false);
+    for (const m of ['XQZT', 'MAISONN', 'KEVERBE', 'AB', 'PUTAIN', 'SALOPE']) expect(mots.contient(m), m).toBe(false);
   });
 
   it('les mots courants sont tous des mots jouables', () => {
