@@ -1,0 +1,29 @@
+{
+  "name": "keverbe",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "KEVERBE — l'Atelier des mots : jeu de lettres français",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:single": "vite build --mode single",
+    "preview": "vite preview",
+    "dict": "python3 tools/build_dict.py",
+    "calibrate": "tsx tools/calibrate.ts",
+    "types": "tsc --noEmit",
+    "unit": "vitest run",
+    "e2e": "node tests/e2e/parcours.mjs",
+    "test": "npm run types && npm run unit && npm run build && npm run e2e"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "an-array-of-french-words": "^2.0.0",
+    "playwright": "1.63.0",
+    "tsx": "4.20.3",
+    "typescript": "5.8.3",
+    "vite": "6.3.5",
+    "vite-plugin-singlefile": "2.2.0",
+    "vitest": "3.2.4"
+  }
+}
