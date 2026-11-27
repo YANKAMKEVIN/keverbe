@@ -107,12 +107,15 @@ async function etape(objectif) {
   await pause(100);
 }
 
-async function jouerJusquA(objectif, max = 4000) {
-  for (let k = 0; k < max; k++) {
+/** Limite en temps (et non en nombre d'étapes) : une machine rapide fait plus d'étapes d'attente. */
+async function jouerJusquA(objectif, delaiMs = 40 * 60 * 1000) {
+  const limite = Date.now() + delaiMs;
+  while (Date.now() < limite) {
     const r = await etape(objectif);
     if (r === 'fini' || r === 'fin') return r;
   }
-  throw new Error(`Bloqué avant le niveau ${objectif}`);
+  const ou = await page.evaluate(() => window.__keverbe?.partie.def.numero ?? 0).catch(() => '?');
+  throw new Error(`Bloqué avant le niveau ${objectif} (dernier niveau ouvert : ${ou})`);
 }
 
 const debut = Date.now();
