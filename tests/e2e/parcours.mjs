@@ -161,13 +161,17 @@ try {
 
   const cible = COMPLET ? 120 : 5;
   console.log(`Campagne : niveaux 1 à ${cible} joués au doigt`);
-  const r = await jouerJusquA(cible);
+  const r = await jouerJusquA(COMPLET ? 121 : cible);
   await pause(1200);
-  await capture('07_victoire');
+  await capture(COMPLET ? '14_fin' : '07_victoire');
+  if (COMPLET) {
+    verifier(r === 'fin', "l'écran de fin s'affiche après le niveau 120");
+    await page.getByRole('button', { name: "Retour à l'accueil", exact: true }).click();
+  }
   const sv = await page.evaluate(() => window.__app.app.sauvegarde.niveaux);
   verifier(Object.keys(sv).length >= cible, `${Object.keys(sv).length} niveaux enregistrés`);
   verifier(Object.values(sv).every((x) => x.etoiles >= 1), 'chaque niveau joué a au moins une étoile');
-  if (COMPLET) verifier(r === 'fini' || r === 'fin', 'les 120 niveaux sont terminés');
+  
 
   console.log('Rechargement : la sauvegarde tient');
   await page.reload();
@@ -244,9 +248,11 @@ try {
     await capture('13_carte_grande_presse');
     await jouerJusquA(121);
   }
-  await page.waitForSelector('.ecran.fin', { timeout: 20000 });
-  await pause(1200);
-  await capture('14_fin');
+  if (!COMPLET) {
+    await page.waitForSelector('.ecran.fin', { timeout: 20000 });
+    await pause(1200);
+    await capture('14_fin');
+  }
   verifier(await page.evaluate(() => window.__app.app.sauvegarde.medailles.includes('campagne')), 'succès « Maître typographe » débloqué');
 
   verifier(erreurs.length === 0, `aucune erreur JavaScript${erreurs.length ? ` : ${erreurs.slice(0, 3).join(' | ')}` : ''}`);
