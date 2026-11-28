@@ -127,8 +127,7 @@ describe('Requêtes traitées par le worker', () => {
 
   it('une requête qui plante renvoie une erreur au lieu de tuer le worker', () => {
     const r = traiter(recu, { type: 'virgule', id: 9, def: { id: 'cassé' } as never });
-    expect(r.type).toBe('erreur');
-    expect(r.id).toBe(9);
+    expect(r).toMatchObject({ type: 'erreur', id: 9 });
   });
 });
 

@@ -1,5 +1,6 @@
 import { centre, etendue } from '../core/hex';
 import type { Deplacement, Effet, Plateau, Tuile } from '../core/plateau';
+import { GestesPlateau, type Pointeur } from '../core/gestes';
 import { SelectionChemin } from '../core/selection';
 import { s } from './dom';
 import { DEFS_PLATEAU, HAUT, R, dessinerTuile, points, tache } from './plateauDessin';
@@ -25,17 +26,19 @@ export class VuePlateau {
   private readonly gTrait: SVGGElement;
   private readonly elements = new Map<number, SVGGElement>();
   private readonly sel: SelectionChemin;
-  private glisse = false;
-  private pointeurActif: number | null = null;
-  private depart: number | null = null;
-  private bougeDepuisDepart = false;
-  verrou = false;
-  modeDesignation = false;
+  private readonly gestes: GestesPlateau;
 
   constructor(conteneur: HTMLElement, plateau: Plateau, opts: OptionsVue) {
     this.plateau = plateau;
     this.opts = opts;
     this.sel = new SelectionChemin(plateau);
+    this.gestes = new GestesPlateau(plateau, this.sel, {
+      onChange: (c) => opts.onChange(c),
+      onSoumettre: (c) => opts.onSoumettre(c),
+      onSelectionTuile: (rang) => opts.onSelectionTuile(rang),
+      onDesigner: (idx) => opts.onDesigner?.(idx),
+      onAnnuler: () => this.dessinerSelection('neutre'),
+    });
     const e = etendue(plateau);
     const marge = 8;
     this.svg = s('svg', {
@@ -312,83 +315,52 @@ export class VuePlateau {
 
   /* ---------------- Entrées tactiles et souris ---------------- */
 
-  private caseSous(ev: PointerEvent, tolerance: number): number | null {
+  /** Pendant une animation, les gestes sont ignorés. */
+  get verrou(): boolean {
+    return this.gestes.verrou;
+  }
+
+  set verrou(v: boolean) {
+    this.gestes.verrou = v;
+  }
+
+  /** Mode joker : un appui désigne une case. */
+  get modeDesignation(): boolean {
+    return this.gestes.modeDesignation;
+  }
+
+  set modeDesignation(v: boolean) {
+    this.gestes.modeDesignation = v;
+  }
+
+  /** Évènement pointeur → position en unités de rayon de case (logique des gestes : core/gestes.ts). */
+  private pointeur(ev: PointerEvent): Pointeur | null {
     const m = this.svg.getScreenCTM();
     if (!m) return null;
     const pt = this.svg.createSVGPoint();
     pt.x = ev.clientX;
     pt.y = ev.clientY;
     const p = pt.matrixTransform(m.inverse());
-    let meilleur: number | null = null;
-    let dMin = Infinity;
-    for (let i = 0; i < this.plateau.tuiles.length; i++) {
-      if (!this.plateau.tuiles[i]) continue;
-      const c = this.pos(i);
-      const d = Math.hypot(c.x - p.x, c.y - p.y);
-      if (d < dMin) {
-        dMin = d;
-        meilleur = i;
-      }
-    }
-    return dMin <= R * tolerance ? meilleur : null;
-  }
-
-  private ajouter(i: number): boolean {
-    const r = this.sel.ajouter(i);
-    if (r === 'ajoutee') this.opts.onSelectionTuile(this.chemin.length - 1);
-    if (r) this.opts.onChange(this.chemin);
-    return r !== null;
+    return { id: ev.pointerId, x: p.x / R, y: p.y / R };
   }
 
   private installerEntrees(): void {
     const svg = this.svg;
     svg.addEventListener('pointerdown', (ev) => {
-      if (this.verrou || this.pointeurActif !== null) return;
-      const i = this.caseSous(ev, 0.95);
-      if (i === null) return;
+      const p = this.pointeur(ev);
+      if (!p || !this.gestes.bas(p)) return;
       ev.preventDefault();
-      if (this.modeDesignation) {
-        this.opts.onDesigner?.(i);
-        return;
-      }
-      this.pointeurActif = ev.pointerId;
-      svg.setPointerCapture(ev.pointerId);
-      this.bougeDepuisDepart = false;
-      this.depart = i;
-      const avant = this.chemin.length;
-      // Mode « appuis successifs » : une sélection en cours se prolonge ou se valide.
-      const r = this.sel.appui(i, this.glisse);
-      if (r === 'soumettre') {
-        this.depart = null;
-        this.opts.onSoumettre(this.chemin);
-        return;
-      }
-      if (r === 'ajoutee') this.opts.onSelectionTuile(this.chemin.length - 1);
-      else if (r === 'nouvelle' && this.chemin.length > 0) this.opts.onSelectionTuile(0);
-      // Toujours notifier (même un chemin vidé sur une case injouable, pour effacer l'aperçu).
-      if (r !== 'nouvelle' || this.chemin.length > 0 || avant > 0) this.opts.onChange(this.chemin);
+      if (this.gestes.pointeurActif === ev.pointerId) svg.setPointerCapture(ev.pointerId);
     });
     svg.addEventListener('pointermove', (ev) => {
-      if (ev.pointerId !== this.pointeurActif || this.verrou || this.depart === null) return;
-      // Tolérance réduite pour pouvoir passer en diagonale entre deux cases.
-      const i = this.caseSous(ev, 0.72);
-      if (i === null || i === this.chemin[this.chemin.length - 1]) return;
-      this.bougeDepuisDepart = true;
-      this.glisse = true;
-      this.ajouter(i);
+      if (ev.pointerId !== this.gestes.pointeurActif) return;
+      const p = this.pointeur(ev);
+      if (p) this.gestes.deplacer(p);
     });
     const fin = (ev: PointerEvent): void => {
-      if (ev.pointerId !== this.pointeurActif) return;
-      this.pointeurActif = null;
-      if (this.glisse && this.bougeDepuisDepart) {
-        this.glisse = false;
-        if (ev.type === 'pointercancel') {
-          this.effacerSelection();
-          this.opts.onChange(this.chemin);
-        } else if (this.chemin.length > 0) this.opts.onSoumettre(this.chemin);
-      }
-      this.glisse = false;
-      this.depart = null;
+      const p = { id: ev.pointerId, x: Number.NaN, y: Number.NaN };
+      if (ev.type === 'pointercancel') this.gestes.annuler(p);
+      else this.gestes.haut(p);
     };
     svg.addEventListener('pointerup', fin);
     svg.addEventListener('pointercancel', fin);
