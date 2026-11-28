@@ -14,10 +14,12 @@
     "types": "tsc --noEmit",
     "unit": "vitest run",
     "e2e": "node tests/e2e/parcours.mjs",
-    "test": "npm run types && npm run unit && npm run build && npm run budget && npm run e2e",
-    "budget": "node tools/budget.mjs"
+    "test": "npm run types && npm run unit && npm run build && npm run budget && npm run e2e:pw && npm run e2e",
+    "budget": "node tools/budget.mjs",
+    "e2e:pw": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@types/node": "^22.20.7",
     "an-array-of-french-words": "^2.0.0",
     "playwright": "1.63.0",

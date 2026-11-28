@@ -3,3 +3,5 @@ dist/
 dist-single/
 captures-e2e/
 *.log
+test-results/
+playwright-report/
