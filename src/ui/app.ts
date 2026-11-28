@@ -1,7 +1,9 @@
-import { Dictionnaire } from '../core/dictionnaire';
+import type { Dictionnaire } from '../core/dictionnaire';
+import type { NiveauDef } from '../core/niveau';
 import { verifierSucces, type Succes } from '../core/progression';
 import { type Chargement, type Sauvegarde, charger, ecrire } from '../core/sauvegarde';
 import { Audio } from './audio';
+import { type ClientDico, demarrerClientDico } from './clientDico';
 import { vider } from './dom';
 import { Effets } from './fx';
 
@@ -40,7 +42,11 @@ export class App {
   dicos: Dicos | null = null;
   /** Durée de préparation du dictionnaire (ms), mesurée pour le suivi des performances. */
   tempsDico = 0;
+  /** Vrai quand le dictionnaire a été préparé dans un Web Worker (hors du fil principal). */
+  dicoDansWorker = false;
+  private client: ClientDico | null = null;
   private attenteDicos: Promise<Dicos> | null = null;
+  private readonly cacheVirgule = new Map<string, Promise<number>>();
   /** Fonction de rappel pour notifier les succès débloqués. */
   surSucces: (s: Succes[]) => void = () => {};
 
@@ -53,7 +59,9 @@ export class App {
     this.ecriturePermise = c.ecriturePermise;
     this.appliquerReglages();
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') this.ecrireMaintenant();
+      const cache = document.visibilityState === 'hidden';
+      if (cache) this.ecrireMaintenant();
+      this.audio.mettreEnVeille(cache);
     });
     window.addEventListener('pagehide', () => this.ecrireMaintenant());
     const deverrouiller = (): void => this.audio.deverrouiller();
@@ -78,15 +86,38 @@ export class App {
     if (this.sauvegarde.reglages.vibrations && 'vibrate' in navigator) navigator.vibrate(ms);
   }
 
-  /** Charge le dictionnaire (morceau séparé, chargé pendant l'écran titre). */
+  /**
+   * Prépare le dictionnaire pendant l'écran titre, dans un Web Worker
+   * (repli sur le fil principal s'il est indisponible ; `?sansworker` force le repli).
+   */
   chargerDicos(): Promise<Dicos> {
-    this.attenteDicos ??= Promise.all([import('../data/mots.txt?raw'), import('../data/courants.txt?raw')]).then(([m, c]) => {
-      const t0 = performance.now();
-      this.dicos = { mots: Dictionnaire.depuisCode(m.default), courants: Dictionnaire.depuisCode(c.default) };
-      this.tempsDico = performance.now() - t0;
+    this.client ??= demarrerClientDico({ worker: !this.params.has('sansworker') });
+    const client = this.client;
+    this.attenteDicos ??= client.dicos.then((d) => {
+      this.dicos = { mots: d.mots, courants: d.courants };
+      this.tempsDico = client.tempsConstruction();
+      this.dicoDansWorker = client.dansWorker();
       return this.dicos;
     });
     return this.attenteDicos;
+  }
+
+  /** Score de Madame Virgule sur un niveau (calculé hors du fil principal si possible, mis en cache). */
+  scoreVirgule(def: NiveauDef): Promise<number> {
+    let p = this.cacheVirgule.get(def.id);
+    if (!p) {
+      void this.chargerDicos();
+      p = this.client!.scoreVirgule(def);
+      p.catch(() => this.cacheVirgule.delete(def.id));
+      this.cacheVirgule.set(def.id, p);
+    }
+    return p;
+  }
+
+  /** Vérifie des mots via le service du dictionnaire (tests de cohérence). */
+  verifierMots(mots: readonly string[], courants = false): Promise<boolean[]> {
+    void this.chargerDicos();
+    return this.client!.contient(mots, courants);
   }
 
   /** Enregistre (différé) et vérifie les succès. */

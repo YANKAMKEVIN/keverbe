@@ -5,7 +5,7 @@ interface Particule {
 
 export class Effets {
   private readonly ctx: CanvasRenderingContext2D;
-  private particules: Particule[] = [];
+  private readonly particules: Particule[] = [];
   private enCours = false;
   private dernier = 0;
   reduit = false;
@@ -48,11 +48,18 @@ export class Effets {
     this.lancer();
   }
 
+  private readonly suivante = (t: number): void => this.boucle(t);
+
+  /** Particules actives (suivi des performances, tests). */
+  get actives(): number {
+    return this.particules.length;
+  }
+
   private lancer(): void {
     if (this.enCours) return;
     this.enCours = true;
     this.dernier = performance.now();
-    requestAnimationFrame((t) => this.boucle(t));
+    requestAnimationFrame(this.suivante);
   }
 
   private boucle(t: number): void {
@@ -60,7 +67,13 @@ export class Effets {
     this.dernier = t;
     const ctx = this.ctx;
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-    this.particules = this.particules.filter((p) => (p.vie += dt) < p.duree);
+    // Compactage en place : aucune allocation de tableau par image.
+    let vivantes = 0;
+    for (const p of this.particules) {
+      p.vie += dt;
+      if (p.vie < p.duree) this.particules[vivantes++] = p;
+    }
+    this.particules.length = vivantes;
     for (const p of this.particules) {
       p.vy += 420 * dt * (p.forme === 'rond' ? 1 : 0.35);
       p.vx *= 0.985;
@@ -90,7 +103,7 @@ export class Effets {
       ctx.restore();
     }
     ctx.globalAlpha = 1;
-    if (this.particules.length > 0) requestAnimationFrame((tt) => this.boucle(tt));
+    if (this.particules.length > 0) requestAnimationFrame(this.suivante);
     else this.enCours = false;
   }
 }

@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   verifier:
-    name: Types, tests, build et parcours robot
+    name: Types, tests, build, Playwright et parcours robot
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -31,8 +31,12 @@ jobs:
         run: npm run unit
       - name: Build
         run: npm run build
+      - name: Budget de poids (gzip)
+        run: npm run budget
       - name: Navigateur
         run: npx playwright install --with-deps chromium
+      - name: Tests Playwright (fumée, écrans, glisser au doigt)
+        run: npm run e2e:pw
       - name: Parcours de bout en bout (téléphone)
         run: npm run e2e
       - name: Captures du parcours
@@ -40,7 +44,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: captures-e2e
-          path: captures-e2e/
+          path: |
+            captures-e2e/
+            test-results/
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:

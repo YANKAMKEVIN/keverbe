@@ -155,6 +155,27 @@ export class Audio {
     this.bruit(this.t, 0.04, 0.35, 3200);
   }
 
+  /**
+   * Onglet caché : la musique s'arrête et le contexte audio est suspendu
+   * (aucun calcul ni minuterie en arrière-plan, batterie préservée).
+   */
+  mettreEnVeille(veille: boolean): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    if (veille) {
+      this.arreterMusique();
+      ctx.suspend().catch(() => {});
+    } else {
+      ctx.resume().catch(() => {});
+      if (this.musique) this.demarrerMusique();
+    }
+  }
+
+  /** Vrai tant que la minuterie de musique tourne (tests et suivi). */
+  get musiqueEnCours(): boolean {
+    return this.minuterieMusique !== null;
+  }
+
   /* ---------- Musique générative ---------- */
 
   reglerMusique(active: boolean): void {

@@ -205,6 +205,12 @@ export function charger(stock: Stockage, migrations: Readonly<Record<number, Mig
     return { sauvegarde: sauvegardeNeuve(), diagnostic: 'neuve', ecriturePermise: true };
   }
   if (principal === null && secours === null) return { sauvegarde: sauvegardeNeuve(), diagnostic: 'neuve', ecriturePermise: true };
+  // Principale écrite par une version plus récente du jeu (ancienne version encore en cache) :
+  // on ne retombe pas sur le secours, sinon la prochaine écriture écraserait la sauvegarde récente.
+  const lecturePrincipale = lire(principal);
+  if (!lecturePrincipale.ok && lecturePrincipale.future) {
+    return { sauvegarde: sauvegardeNeuve(), diagnostic: 'version-future', ecriturePermise: false };
+  }
   const essais: Array<[string | null, Diagnostic]> = [[principal, 'ok'], [secours, 'secours']];
   let future = false;
   for (const [txt, diag] of essais) {
