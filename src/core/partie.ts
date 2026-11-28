@@ -7,7 +7,7 @@ import {
 } from './plateau';
 import { type Rng, creerRng } from './rng';
 import { type DetailPoints, POINTS_PAR_COUP_RESTANT, pointsMot } from './score';
-import { existeUnMot } from './solveur';
+import { existeUnMot, trouverMots } from './solveur';
 
 export type EtatPartie = 'en-cours' | 'gagnee' | 'perdue';
 
@@ -32,6 +32,9 @@ export interface Statistiques {
   rimes: number;
   meilleureSerie: number;
 }
+
+/** Nombre minimal de mots jouables sur le plateau au début d'une partie. */
+export const MOTS_AU_DEPART = 8;
 
 export class Partie {
   readonly def: NiveauDef;
@@ -62,7 +65,10 @@ export class Partie {
       plombsMaxSimultanes: def.plombsMax,
     };
     this.progres = def.objectifs.map(() => 0);
+    // Un plateau de départ doit offrir un vrai choix de mots : sinon on mélange les lettres libres.
     let essais = 0;
+    while (essais++ < 20 && trouverMots(this.plateau, dico, { limite: MOTS_AU_DEPART }).length < MOTS_AU_DEPART) melangerLettres(this.plateau, this.rng);
+    essais = 0;
     while (!existeUnMot(this.plateau, dico) && essais++ < 20) melangerLettres(this.plateau, this.rng);
   }
 

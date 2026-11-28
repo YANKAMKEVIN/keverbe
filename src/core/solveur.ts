@@ -14,6 +14,8 @@ export interface OptionsRecherche {
   cheminsParMot?: number;
   /** Arrêt dès la première trouvaille. */
   premier?: boolean;
+  /** Arrêt dès que ce nombre de mots est atteint. */
+  limite?: number;
 }
 
 function tableVoisines(p: Plateau): number[][] {
@@ -25,6 +27,7 @@ export function trouverMots(p: Plateau, dico: Dictionnaire, opts: OptionsRecherc
   const min = opts.longueurMin ?? 3;
   const max = opts.longueurMax ?? 10;
   const parMot = opts.cheminsParMot ?? 1;
+  const limite = opts.premier ? 1 : (opts.limite ?? Number.POSITIVE_INFINITY);
   const vois = tableVoisines(p);
   const res: Trouvaille[] = [];
   const compte = new Map<string, number>();
@@ -47,7 +50,7 @@ export function trouverMots(p: Plateau, dico: Dictionnaire, opts: OptionsRecherc
       if (c < parMot) {
         compte.set(m, c + 1);
         res.push({ mot: m, chemin: [...chemin] });
-        if (opts.premier) stop = true;
+        if (res.length >= limite) stop = true;
       }
     }
     if (dico.aDesEnfants(n)) {
