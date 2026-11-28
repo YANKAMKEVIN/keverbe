@@ -12,6 +12,8 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build      # site statique dans dist/ (GitHub Pages)
 npm run build:single  # un seul fichier HTML autonome dans dist-single/
+npm run perf       # démarrage mesuré sur téléphone émulé, processeur ralenti ×4 (après build)
+npm run courbe     # rapport de courbe de difficulté : docs/courbe-difficulte.md
 ```
 
 Glisse le doigt sur les lettres (ou touche-les une à une, puis touche la dernière pour valider).
@@ -42,25 +44,28 @@ Sur ordinateur, on peut aussi taper le mot au clavier puis Entrée.
 | Exigence | Mise en œuvre |
 |---|---|
 | Code typé et modulaire | TypeScript strict (`noUncheckedIndexedAccess`), moteur pur dans `src/core/` (aucun DOM), interface dans `src/ui/` |
-| Tests nombreux | `npm run unit` : 119 tests Vitest (dictionnaire et forme des entrées, saisie accentuée et ligatures œ/æ, grilles — chaque plateau de départ offre au moins 8 mots sur les 120 niveaux, 365 défis et 40 parties libres —, plateau, sélection au doigt, solveur, score, partie, campagne, progression, calendrier du défi, partage, sauvegarde : versions, migrations, 10 formes de corruption, quota plein ; garde-fou d'architecture : aucun fichier source > 400 lignes, moteur sans DOM) |
-| Parcours complet automatisé | `tests/unit/parcours.test.ts` : un robot au vocabulaire courant joue les 120 niveaux avec déblocages et sauvegarde/rechargement à chaque niveau. `npm run e2e:pw` : 10 tests Playwright au format téléphone (fumée, traversée de tous les écrans, glisser au doigt avec de vrais évènements tactiles, appuis successifs, clavier accentué, onglet caché, stockage indisponible). `npm run e2e` : un robot joue au doigt dans Chromium (campagne, défi, partie libre, sauvegarde corrompue, fin) ; `PARCOURS=complet npm run e2e` joue les 120 niveaux dans l'interface |
+| Tests nombreux | `npm run unit` : 159 tests Vitest (dictionnaire transmis par le Web Worker identique sur les 182 000 formes, repli sur le fil principal dans 5 scénarios de panne ; gestes du plateau : glisser, retour arrière, relâcher hors du plateau, deuxième doigt, annulation ; analyse de la courbe de difficulté ; dictionnaire et forme des entrées, saisie accentuée et ligatures œ/æ, grilles — chaque plateau de départ offre au moins 8 mots sur les 120 niveaux, 365 défis et 40 parties libres —, plateau, sélection au doigt, solveur, score, partie, campagne, progression, calendrier du défi, partage, sauvegarde : versions, migrations, 10 formes de corruption, quota plein ; garde-fou d'architecture : aucun fichier source > 400 lignes, moteur sans DOM) |
+| Parcours complet automatisé | `tests/unit/parcours.test.ts` : un robot au vocabulaire courant joue les 120 niveaux avec déblocages et sauvegarde/rechargement à chaque niveau. `npm run e2e:pw` : 20 tests Playwright au format téléphone (fumée, traversée de tous les écrans, glisser au doigt avec de vrais évènements tactiles — y compris relâcher hors du plateau et deuxième doigt —, appuis successifs, clavier accentué, onglet caché, stockage indisponible, dictionnaire avec et sans Web Worker, 4 captures de référence). `npm run e2e` : un robot joue au doigt dans Chromium (campagne, défi, partie libre, sauvegarde corrompue, fin) ; `PARCOURS=complet npm run e2e` joue les 120 niveaux dans l'interface |
 | CI bloquante | `.github/workflows/ci.yml` : types, tests, build, budget de poids, Playwright, parcours navigateur, puis déploiement GitHub Pages |
 | Sauvegarde versionnée et robuste | `src/core/sauvegarde.ts` : enveloppe versionnée + somme de contrôle, copie de secours, chaîne de migrations, normalisation champ par champ, refus d'écraser une version future (même quand le secours est lisible), code de transfert |
-| Perf mobile | dictionnaire en trie à tableaux typés (≈ 0,3 s de préparation sur un processeur bridé ×4, vérifié en e2e), chargé en arrière-plan ; `npm run budget` plafonne le poids compressé (code 50 Ko, dictionnaire 130 Ko) ; plateau SVG animé en CSS ; particules sur canvas actives seulement quand il y en a, sans allocation par image, densité de pixels plafonnée à 2 ; onglet caché : sauvegarde immédiate et audio en veille ; service worker hors ligne ; option « animations réduites » |
-| Difficulté maîtrisée | `npm run calibrate` : chaque niveau est joué par le robot, qui fixe le nombre de mots accordés et les seuils d'étoiles (`src/data/calibrage.json`) |
+| Perf mobile | dictionnaire en trie à tableaux typés, préparé dans un **Web Worker** qui transfère ses tableaux à la page (repli sur le fil principal s'il manque) ; le score de Madame Virgule y est aussi calculé ; `npm run perf` mesure le démarrage (téléphone émulé, processeur ×4) ; `npm run budget` plafonne le poids compressé (code 50 Ko, worker du dictionnaire 175 Ko) ; plateau SVG animé en CSS ; particules sur canvas actives seulement quand il y en a, sans allocation par image, densité de pixels plafonnée à 2 ; onglet caché : sauvegarde immédiate et audio en veille ; service worker hors ligne ; option « animations réduites » |
+| Difficulté maîtrisée | `npm run calibrate` : chaque niveau est joué par le robot, qui fixe le nombre de mots accordés et les seuils d'étoiles (`src/data/calibrage.json`) ; `npm run courbe` liste les niveaux qui sortent de la courbe ([rapport](docs/courbe-difficulte.md)) |
+| Non-régression visuelle | `tests/e2e/specs/captures.spec.ts` : accueil, carte, défi du jour et plateau comparés à des captures de référence (polices du dépôt, date et hasard fixés, animations coupées) |
 
 ## Arborescence
 
 ```
 src/core/      moteur : dictionnaire, hex, plateau, solveur, score, partie, campagne, quotidien, sauvegarde, progression, bot
-src/core/      … et logique pure de l'interface : sélection au doigt, saisie clavier, texte de partage
+src/core/      … et logique pure de l'interface : sélection et gestes au doigt, saisie clavier, texte de partage, protocole du worker
+src/worker/    Web Worker du dictionnaire
 src/ui/        interface : écrans, plateau SVG (vue + dessin), audio synthétisé, effets, art vectoriel
 src/ui/ecrans/jeu/  écran de jeu découpé : affichage, coup joué, bonus, pause, fin de partie, clavier, tutoriel
 src/styles/    feuilles de style par zone (base, titre et carte, jeu, modales, autres écrans, accessibilité)
 src/data/      dictionnaire codé par préfixe, mots courants, calibrage
-tools/         build_dict.py (dictionnaire), calibrate.ts (calibrage), icones.mjs
+tools/         build_dict.py (dictionnaire), calibrate.ts (calibrage), courbe.ts (rapport de difficulté), perf.mjs, budget.mjs, icones.mjs
+docs/          courbe-difficulte.md (rapport généré)
 tests/unit/    tests Vitest
-tests/e2e/     parcours robot (parcours.mjs) et tests Playwright (specs/)
+tests/e2e/     parcours robot (parcours.mjs), tests Playwright (specs/, captures de référence dans specs/__captures__/)
 ```
 
 ## Crédits

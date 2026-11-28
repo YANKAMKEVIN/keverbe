@@ -1,8 +1,11 @@
 import { type Page, expect, test } from '@playwright/test';
 import { motSuggere, nombreDeMots, ouvrir, partieLibre } from './outils';
 
-/** Vrai glissé du doigt : évènements tactiles bas niveau (comme sur un téléphone). */
-async function glisserAuDoigt(page: Page, points: { x: number; y: number }[]): Promise<void> {
+/**
+ * Vrai glissé du doigt : évènements tactiles bas niveau (comme sur un téléphone).
+ * `sortie` : point final atteint d'un seul mouvement (sans survoler d'autres lettres).
+ */
+async function glisserAuDoigt(page: Page, points: { x: number; y: number }[], sortie?: { x: number; y: number }): Promise<void> {
   const cdp = await page.context().newCDPSession(page);
   const toucher = (type: 'touchStart' | 'touchMove' | 'touchEnd', p?: { x: number; y: number }) =>
     cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p.x, y: p.y, id: 1, radiusX: 6, radiusY: 6, force: 1 }] : [] });
@@ -13,6 +16,7 @@ async function glisserAuDoigt(page: Page, points: { x: number; y: number }[]): P
     // Plusieurs étapes intermédiaires, comme un doigt réel.
     for (let s = 1; s <= 4; s++) await toucher('touchMove', { x: a.x + ((b.x - a.x) * s) / 4, y: a.y + ((b.y - a.y) * s) / 4 });
   }
+  if (sortie) await toucher('touchMove', sortie);
   await toucher('touchEnd');
   await cdp.detach();
 }
@@ -42,8 +46,8 @@ test.describe('Jouer au doigt', () => {
 
   test('glisser puis relâcher le doigt hors du plateau joue quand même le mot', async ({ page }) => {
     const { mot, points } = await motSuggere(page);
-    const bas = { x: points.at(-1)!.x, y: 830 };
-    await glisserAuDoigt(page, [...points, bas]);
+    // Bord gauche, tout en bas de l'écran : loin de toute lettre.
+    await glisserAuDoigt(page, points, { x: 3, y: 840 });
     await page.waitForFunction(() => (window as any).__keverbe.partie.mots.length === 1);
     expect(await page.evaluate(() => (window as any).__keverbe.partie.mots[0])).toBe(mot);
   });
