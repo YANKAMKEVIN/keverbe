@@ -1,0 +1,25 @@
+/* ---------------- Accessibilité / perf ---------------- */
+:focus-visible { outline: 2px solid var(--or-clair); outline-offset: 3px; }
+html.reduit *, html.reduit *::before, html.reduit *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+html.reduit .flotteurs { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .flotteurs, .engrenage { animation: none !important; }
+}
+@media (min-width: 720px) {
+  .plateau { max-height: 60vh; }
+  .ecran { padding-left: 24px; padding-right: 24px; }
+}
+@media (max-height: 700px) {
+  .apercu { min-height: 48px; }
+  .apercu-mot { font-size: 1.5rem; }
+  .coups-val { font-size: 1.4rem; }
+  .titre-virgule { width: 84px; }
+  .plateau { max-height: 50dvh; }
+}
+
+/* Trois objectifs : puces compactes (icône + valeur). */
+.puces:has(.puce:nth-child(3)) .puce { padding: 7px 8px; gap: 5px; }
+.puces:has(.puce:nth-child(3)) .puce small { display: none; }
+.puces:has(.puce:nth-child(3)) .puce-ic .icone { width: 20px; height: 20px; }
+.puce-val { white-space: nowrap; }
+.chapitre { scroll-margin-top: 72px; }
