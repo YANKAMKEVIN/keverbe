@@ -40,6 +40,41 @@ test.describe('Jouer au doigt', () => {
     await expect(page.locator('.tuile.choisie')).toHaveCount(0);
   });
 
+  test('glisser puis relâcher le doigt hors du plateau joue quand même le mot', async ({ page }) => {
+    const { mot, points } = await motSuggere(page);
+    const bas = { x: points.at(-1)!.x, y: 830 };
+    await glisserAuDoigt(page, [...points, bas]);
+    await page.waitForFunction(() => (window as any).__keverbe.partie.mots.length === 1);
+    expect(await page.evaluate(() => (window as any).__keverbe.partie.mots[0])).toBe(mot);
+  });
+
+  test('un deuxième doigt posé pendant le glissé ne perturbe pas le mot', async ({ page }) => {
+    const { mot, points } = await motSuggere(page);
+    const autres = await page.evaluate((chemin) => {
+      const k = (window as any).__keverbe;
+      const libre = k.partie.plateau.tuiles.findIndex((t: unknown, i: number) => t && !chemin.includes(i));
+      return k.ecran(libre);
+    }, (await motSuggere(page)).chemin);
+    const cdp = await page.context().newCDPSession(page);
+    type P = { x: number; y: number; id: number };
+    const envoyer = (type: 'touchStart' | 'touchMove' | 'touchEnd', pts: P[]) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((p) => ({ ...p, radiusX: 6, radiusY: 6, force: 1 })) });
+    await envoyer('touchStart', [{ ...points[0]!, id: 1 }]);
+    await envoyer('touchStart', [{ ...points[0]!, id: 1 }, { ...autres, id: 2 }]);
+    for (let k = 1; k < points.length; k++) {
+      const a = points[k - 1]!;
+      const b = points[k]!;
+      for (let s = 1; s <= 4; s++) {
+        await envoyer('touchMove', [{ x: a.x + ((b.x - a.x) * s) / 4, y: a.y + ((b.y - a.y) * s) / 4, id: 1 }, { x: autres.x + s, y: autres.y, id: 2 }]);
+      }
+    }
+    await envoyer('touchEnd', [{ ...points.at(-1)!, id: 1 }]);
+    await envoyer('touchEnd', []);
+    await cdp.detach();
+    await page.waitForFunction(() => (window as any).__keverbe.partie.mots.length === 1);
+    expect(await page.evaluate(() => (window as any).__keverbe.partie.mots[0])).toBe(mot);
+  });
+
   test('toucher les lettres une à une, puis la dernière pour valider', async ({ page }) => {
     const { mot, points } = await motSuggere(page);
     for (const p of points) await page.touchscreen.tap(p.x, p.y);
