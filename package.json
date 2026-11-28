@@ -14,7 +14,8 @@
     "types": "tsc --noEmit",
     "unit": "vitest run",
     "e2e": "node tests/e2e/parcours.mjs",
-    "test": "npm run types && npm run unit && npm run build && npm run e2e"
+    "test": "npm run types && npm run unit && npm run build && npm run budget && npm run e2e",
+    "budget": "node tools/budget.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

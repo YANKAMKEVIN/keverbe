@@ -53,7 +53,9 @@ export class App {
     this.ecriturePermise = c.ecriturePermise;
     this.appliquerReglages();
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') this.ecrireMaintenant();
+      const cache = document.visibilityState === 'hidden';
+      if (cache) this.ecrireMaintenant();
+      this.audio.mettreEnVeille(cache);
     });
     window.addEventListener('pagehide', () => this.ecrireMaintenant());
     const deverrouiller = (): void => this.audio.deverrouiller();
