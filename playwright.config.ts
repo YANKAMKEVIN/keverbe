@@ -11,6 +11,8 @@ const port = Number(process.env.KEVERBE_PORT);
  */
 export default defineConfig({
   testDir: 'tests/e2e/specs',
+  // Captures de référence sans suffixe de plateforme : la CI tourne aussi sous Linux.
+  snapshotPathTemplate: '{testDir}/__captures__/{arg}{ext}',
   fullyParallel: true,
   workers: 2,
   retries: process.env.CI ? 1 : 0,
