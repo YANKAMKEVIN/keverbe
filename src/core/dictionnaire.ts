@@ -1,3 +1,13 @@
+/** Tableaux bruts du trie : transmissibles tels quels d'un Web Worker au fil principal. */
+export interface TableauxDico {
+  readonly premierEnfant: Int32Array;
+  readonly frereSuivant: Int32Array;
+  readonly lettre: Uint8Array;
+  readonly terminal: Uint8Array;
+  readonly taille: number;
+  readonly noeuds: number;
+}
+
 /**
  * Dictionnaire compact : trie en tableaux typés (mémoire maîtrisée sur mobile,
  * aucun objet par nœud). Construit à partir d'une liste triée codée par préfixe
@@ -11,13 +21,48 @@ export class Dictionnaire {
   readonly taille: number;
   readonly noeuds: number;
 
-  private constructor(capacite: number) {
-    this.premierEnfant = new Int32Array(capacite).fill(-1);
-    this.frereSuivant = new Int32Array(capacite).fill(-1);
-    this.lettre = new Uint8Array(capacite);
-    this.terminal = new Uint8Array(capacite);
-    this.taille = 0;
-    this.noeuds = 1;
+  private constructor(t: TableauxDico) {
+    this.premierEnfant = t.premierEnfant;
+    this.frereSuivant = t.frereSuivant;
+    this.lettre = t.lettre;
+    this.terminal = t.terminal;
+    this.taille = t.taille;
+    this.noeuds = t.noeuds;
+  }
+
+  private static vide(capacite: number): Dictionnaire {
+    return new Dictionnaire({
+      premierEnfant: new Int32Array(capacite).fill(-1),
+      frereSuivant: new Int32Array(capacite).fill(-1),
+      lettre: new Uint8Array(capacite),
+      terminal: new Uint8Array(capacite),
+      taille: 0,
+      noeuds: 1,
+    });
+  }
+
+  /** Reconstruit un dictionnaire à partir de tableaux reçus (aucune recopie). */
+  static depuisTableaux(t: TableauxDico): Dictionnaire {
+    const n = t.noeuds;
+    const coherent = n >= 1 && t.premierEnfant.length >= n && t.frereSuivant.length >= n && t.lettre.length >= n && t.terminal.length >= n;
+    if (!coherent || !Number.isInteger(t.taille) || t.taille < 0) throw new Error('Tableaux de dictionnaire incohérents');
+    return new Dictionnaire(t);
+  }
+
+  /**
+   * Copie des tableaux, réduits aux nœuds utilisés, prête à être transférée
+   * (postMessage avec liste de transfert) sans priver ce dictionnaire des siens.
+   */
+  exporter(): TableauxDico {
+    const n = this.noeuds;
+    return {
+      premierEnfant: this.premierEnfant.slice(0, n),
+      frereSuivant: this.frereSuivant.slice(0, n),
+      lettre: this.lettre.slice(0, n),
+      terminal: this.terminal.slice(0, n),
+      taille: this.taille,
+      noeuds: n,
+    };
   }
 
   /** Décode le format « chiffre + suffixe » en liste de mots. */
@@ -58,7 +103,7 @@ export class Dictionnaire {
   }
 
   private static construire(motsTries: readonly string[], capacite: number): Dictionnaire {
-    const d = new Dictionnaire(capacite);
+    const d = Dictionnaire.vide(capacite);
     const dernierEnfant = new Int32Array(capacite).fill(-1);
     const chemin: number[] = [0];
     let prec = '';

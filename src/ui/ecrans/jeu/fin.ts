@@ -8,7 +8,6 @@ import { ICONES, iconeObjectif } from '../../art';
 import { bouton, dialogue, etoilesHtml, icone, modale, toast } from '../../commun';
 import { attendre, formatNombre, h } from '../../dom';
 import { nav } from '../../navigation';
-import { jouerScoreVirgule } from '../defi';
 import type { ContexteJeu } from './contexte';
 
 /** Fin de partie : enregistre les mots puis affiche le bilan adapté au mode. */
@@ -124,11 +123,11 @@ async function defaite(ctx: ContexteJeu): Promise<void> {
 }
 
 async function terminerDefi(ctx: ContexteJeu): Promise<void> {
-  const { app, def, partie, etat, racine, dicos } = ctx;
+  const { app, def, partie, etat, racine } = ctx;
   app.audio.victoire();
   app.fx.confettis(['#e8b44c', '#f3ead6', '#e4573d']);
   const cle = cleDuJour();
-  const sv = etat.scoreVirgule ?? jouerScoreVirgule(def, dicos);
+  const sv = etat.scoreVirgule ?? (await app.scoreVirgule(def).catch(() => 0));
   const medaille = medailleDefi(partie.score, sv);
   const bilan = enregistrerDefi(app.sauvegarde, cle, partie.score, medaille);
   app.sauver();

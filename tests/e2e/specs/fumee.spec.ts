@@ -17,8 +17,9 @@ test.describe('Fumée', () => {
     await ouvrir(page);
     const r = await page.evaluate(() => {
       const app = (window as any).__app.app;
-      return { temps: app.tempsDico, taille: app.dicos.mots.taille, maison: app.dicos.mots.contient('MAISON'), coeur: app.dicos.mots.contient('COEUR') };
+      return { worker: app.dicoDansWorker, temps: app.tempsDico, taille: app.dicos.mots.taille, maison: app.dicos.mots.contient('MAISON'), coeur: app.dicos.mots.contient('COEUR') };
     });
+    expect(r.worker, 'dictionnaire préparé dans le Web Worker').toBe(true);
     expect(r.temps).toBeLessThan(1500);
     expect(r.taille).toBeGreaterThan(150_000);
     expect(r.maison && r.coeur).toBe(true);

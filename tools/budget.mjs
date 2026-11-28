@@ -10,7 +10,8 @@ const DOSSIER = new URL('../dist/assets/', import.meta.url);
 const PLAFONDS = [
   { motif: /^index-.*\.js$/, nom: 'code du jeu (chargé au démarrage)', ko: 50 },
   { motif: /^index-.*\.css$/, nom: 'styles', ko: 12 },
-  { motif: /^mots-.*\.js$/, nom: 'dictionnaire complet (chargé en arrière-plan)', ko: 130 },
+  { motif: /^dico\.worker-.*\.js$/, nom: 'worker du dictionnaire (dictionnaires complet et courant)', ko: 175 },
+  { motif: /^mots-.*\.js$/, nom: 'dictionnaire complet (repli sans worker)', ko: 130 },
   { motif: /^courants-.*\.js$/, nom: 'mots courants (indices, robot)', ko: 37 },
 ];
 

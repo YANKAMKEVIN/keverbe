@@ -7,7 +7,6 @@ import type { App, Ecran } from '../app';
 import { dialogue } from '../commun';
 import { formatNombre, h } from '../dom';
 import { VuePlateau } from '../plateauVue';
-import { jouerScoreVirgule } from './defi';
 import { barreBonus, choisirJoker } from './jeu/bonus';
 import { installerClavier } from './jeu/clavier';
 import type { ContexteJeu, EtatJeu } from './jeu/contexte';
@@ -63,12 +62,11 @@ export function ecranJeu(app: App, def: NiveauDef): Ecran {
       void tutoriel.montrer();
     }
     if (def.mode === 'quotidien') {
-      window.setTimeout(() => {
-        const sv = jouerScoreVirgule(def, dicos);
+      void app.scoreVirgule(def).then((sv) => {
         etat.scoreVirgule = sv;
         const note = hud.zoneScore.querySelector('.score-note');
         if (note) note.textContent = `Madame Virgule : ${formatNombre(sv)}`;
-      }, 400);
+      }, () => {});
     }
   };
   window.setTimeout(() => void demarrer(), 50);
