@@ -1,13 +1,8 @@
-import { centre, etendue, sontVoisines } from '../core/hex';
-import { VALEURS } from '../core/lettres';
+import { centre, etendue } from '../core/hex';
 import type { Deplacement, Effet, Plateau, Tuile } from '../core/plateau';
-import { estSelectionnable } from '../core/plateau';
-import { creerRng } from '../core/rng';
+import { SelectionChemin } from '../core/selection';
 import { s } from './dom';
-
-/** Unité de dessin : rayon d'un hexagone en coordonnées SVG. */
-const R = 50;
-const HAUT = Math.sqrt(3) * R;
+import { DEFS_PLATEAU, HAUT, R, dessinerTuile, points, tache } from './plateauDessin';
 
 export type StatutSelection = 'neutre' | 'valide' | 'deja' | 'inconnu';
 
@@ -21,49 +16,6 @@ export interface OptionsVue {
   onDesigner?: (idx: number) => void;
 }
 
-function points(cx: number, cy: number, r: number): string {
-  return Array.from({ length: 6 }, (_, k) => {
-    const a = (Math.PI / 3) * k;
-    return `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`;
-  }).join(' ');
-}
-
-function tache(idx: number, r: number): string {
-  const rng = creerRng(idx * 2654435761);
-  const n = 11;
-  const pts = Array.from({ length: n }, (_, k) => {
-    const a = (Math.PI * 2 * k) / n;
-    const rr = r * (0.72 + rng.next() * 0.38);
-    return [Math.cos(a) * rr, Math.sin(a) * rr] as const;
-  });
-  let d = `M${pts[0]![0].toFixed(1)},${pts[0]![1].toFixed(1)}`;
-  for (let k = 0; k < n; k++) {
-    const p = pts[(k + 1) % n]!;
-    const q = pts[k]!;
-    const mx = (p[0] + q[0]) / 2;
-    const my = (p[1] + q[1]) / 2;
-    d += ` Q${q[0].toFixed(1)},${q[1].toFixed(1)} ${mx.toFixed(1)},${my.toFixed(1)}`;
-  }
-  // Petites gouttes autour.
-  for (let k = 0; k < 3; k++) {
-    const a = rng.next() * Math.PI * 2;
-    const dist = r * (1.05 + rng.next() * 0.2);
-    const gr = 2 + rng.next() * 4;
-    d += ` M${(Math.cos(a) * dist + gr).toFixed(1)},${(Math.sin(a) * dist).toFixed(1)} a${gr},${gr} 0 1,0 ${-2 * gr},0 a${gr},${gr} 0 1,0 ${2 * gr},0`;
-  }
-  return `${d} Z`;
-}
-
-const SCEAU = (() => {
-  const pts: string[] = [];
-  for (let k = 0; k < 24; k++) {
-    const a = (Math.PI * 2 * k) / 24;
-    const r = k % 2 === 0 ? 27 : 24;
-    pts.push(`${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`);
-  }
-  return pts.join(' ');
-})();
-
 export class VuePlateau {
   readonly svg: SVGSVGElement;
   private readonly plateau: Plateau;
@@ -72,7 +24,7 @@ export class VuePlateau {
   private readonly gEncre: SVGGElement;
   private readonly gTrait: SVGGElement;
   private readonly elements = new Map<number, SVGGElement>();
-  private chemin: number[] = [];
+  private readonly sel: SelectionChemin;
   private glisse = false;
   private pointeurActif: number | null = null;
   private depart: number | null = null;
@@ -83,6 +35,7 @@ export class VuePlateau {
   constructor(conteneur: HTMLElement, plateau: Plateau, opts: OptionsVue) {
     this.plateau = plateau;
     this.opts = opts;
+    this.sel = new SelectionChemin(plateau);
     const e = etendue(plateau);
     const marge = 8;
     this.svg = s('svg', {
@@ -91,16 +44,7 @@ export class VuePlateau {
       role: 'grid',
       'aria-label': 'Plateau de lettres',
     });
-    this.svg.innerHTML = `<defs>
-      <linearGradient id="t-papier" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#eadcbc"/></linearGradient>
-      <linearGradient id="t-choisi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3cf"/><stop offset="1" stop-color="#f1c869"/></linearGradient>
-      <linearGradient id="t-valide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ffe9"/><stop offset="1" stop-color="#8fdba6"/></linearGradient>
-      <linearGradient id="t-deja" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef0f7"/><stop offset="1" stop-color="#b4bdd6"/></linearGradient>
-      <linearGradient id="t-or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset="0.55" stop-color="#ebb64a"/><stop offset="1" stop-color="#c0821f"/></linearGradient>
-      <linearGradient id="t-plomb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d97ab"/><stop offset="1" stop-color="#4a5266"/></linearGradient>
-      <radialGradient id="t-cire" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#f06a50"/><stop offset="1" stop-color="#a32a1b"/></radialGradient>
-      <radialGradient id="t-lueur" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff6d0" stop-opacity="0.9"/><stop offset="1" stop-color="#fff6d0" stop-opacity="0"/></radialGradient>
-    </defs>`;
+    this.svg.innerHTML = DEFS_PLATEAU;
     const gCases = s('g', { class: 'cases' });
     for (let i = 0; i < plateau.actives.length; i++) {
       if (!plateau.actives[i]) continue;
@@ -135,7 +79,7 @@ export class VuePlateau {
     const g = s('g', { class: 'tuile', 'data-id': t.id });
     const interieur = s('g', { class: 'interieur' });
     g.append(interieur);
-    this.dessinerTuile(interieur, t);
+    dessinerTuile(interieur, t);
     const p = this.pos(i);
     this.placer(g, p.x, p.y);
     this.elements.set(t.id, g);
@@ -143,62 +87,12 @@ export class VuePlateau {
     return g;
   }
 
-  private dessinerTuile(interieur: SVGGElement, t: Tuile): void {
-    interieur.innerHTML = '';
-    const r = R - 3;
-    const g = interieur.parentNode as SVGGElement | null;
-    if (g) {
-      g.classList.toggle('plomb', t.type === 'plomb');
-      g.classList.toggle('or', t.or);
-      g.classList.toggle('scellee', t.cire > 0);
-      g.classList.toggle('speciale', t.special !== null);
-    }
-    if (t.type === 'plomb') {
-      interieur.append(
-        s('polygon', { points: points(0, 5, r), class: 'ombre-plomb' }),
-        s('polygon', { points: points(0, 0, r), fill: 'url(#t-plomb)', class: 'corps' }),
-        s('polygon', { points: points(0, 0, r - 6), fill: 'none', stroke: '#c4cbd9', 'stroke-opacity': 0.25 }),
-      );
-      const poids = s('g', { class: 'poids' });
-      poids.innerHTML = '<circle cx="0" cy="-13" r="7" fill="none" stroke="#2b3040" stroke-width="4"/><path d="M-16 -4 H16 L22 20 H-22 Z" fill="#2b3040"/><path d="M-9 8 H9" stroke="#8d97ab" stroke-width="2.5" stroke-linecap="round"/>';
-      interieur.append(poids);
-      return;
-    }
-    interieur.append(
-      s('polygon', { points: points(0, 5, r), class: t.or ? 'ombre-or' : 'ombre' }),
-      s('polygon', { points: points(0, 0, r), fill: t.or ? 'url(#t-or)' : 'url(#t-papier)', class: 'corps' }),
-      s('polygon', { points: points(0, 0, r - 5), class: 'filet' }),
-    );
-    if (t.special) {
-      interieur.append(s('circle', { cx: 0, cy: 0, r: r, fill: 'url(#t-lueur)', class: 'lueur' }));
-      const marque = s('g', { class: `marque ${t.special}`, transform: 'translate(-24,-22)' });
-      marque.innerHTML = t.special === 'etoile'
-        ? '<path d="M0 -10 L2.6 -2.6 L10 0 L2.6 2.6 L0 10 L-2.6 2.6 L-10 0 L-2.6 -2.6 Z" fill="#e4573d"/>'
-        : '<path d="M0 -11 L6 -4 H2 V4 H6 L0 11 L-6 4 H-2 V-4 H-6 Z" fill="#2f4f9e"/>';
-      interieur.append(marque);
-    }
-    const lettre = s('text', {
-      x: 0, y: t.face === 'QU' ? 12 : 15, 'text-anchor': 'middle', class: `lettre${t.face === 'QU' ? ' qu' : ''}`,
-    }, t.face === 'QU' ? 'Qu' : t.face);
-    interieur.append(lettre);
-    interieur.append(s('text', { x: 24, y: 30, 'text-anchor': 'middle', class: 'valeur' }, String(VALEURS[t.face] * (t.or ? 2 : 1))));
-    if (t.cire > 0) {
-      const cire = s('g', { class: 'cire' });
-      cire.innerHTML = `<polygon points="${points(0, 0, r)}" fill="#7c1d12" opacity="0.38"/>
-        <polygon points="${SCEAU}" fill="url(#t-cire)" transform="translate(0,2)"/>
-        <circle cx="0" cy="2" r="17" fill="none" stroke="#7c1d12" stroke-width="2" opacity="0.6"/>
-        ${t.cire === 1 ? '<path d="M-20 -10 L-6 -2 L-10 8 L2 14 M8 -18 L4 -6 L14 2" stroke="#3b0a04" stroke-width="2.4" fill="none" stroke-linecap="round"/>' : ''}
-        <text x="0" y="12" text-anchor="middle" class="lettre-cire">${t.face === 'QU' ? 'Qu' : t.face}</text>`;
-      interieur.append(cire);
-    }
-  }
-
   /** Redessine une tuile (cire fissurée, bonus créé, joker). */
   rafraichir(id: number): void {
     const g = this.elements.get(id);
     const t = this.plateau.tuiles.find((x) => x?.id === id);
     if (!g || !t) return;
-    this.dessinerTuile(g.firstChild as SVGGElement, t);
+    dessinerTuile(g.firstChild as SVGGElement, t);
   }
 
   majEncre(): void {
@@ -218,19 +112,23 @@ export class VuePlateau {
   /* ---------------- Sélection ---------------- */
 
   get selection(): readonly number[] {
-    return this.chemin;
+    return this.sel.chemin;
+  }
+
+  private get chemin(): readonly number[] {
+    return this.sel.chemin;
   }
 
   definirSelection(chemin: readonly number[], statut: StatutSelection = 'neutre'): void {
-    this.chemin = [...chemin];
+    this.sel.definir(chemin);
     this.dessinerSelection(statut);
   }
 
   dessinerSelection(statut: StatutSelection): void {
     const choisis = new Set(this.chemin);
-    for (const [id, g] of this.elements) {
-      const idx = this.plateau.tuiles.findIndex((t) => t?.id === id);
-      const sel = choisis.has(idx);
+    for (const g of this.elements.values()) {
+      // data-idx suit la case de chaque tuile (mis à jour à chaque déplacement).
+      const sel = choisis.has(Number(g.dataset.idx));
       g.classList.toggle('choisie', sel);
       g.classList.toggle('statut-valide', sel && statut === 'valide');
       g.classList.toggle('statut-deja', sel && statut === 'deja');
@@ -250,7 +148,7 @@ export class VuePlateau {
   }
 
   effacerSelection(): void {
-    this.chemin = [];
+    this.sel.vider();
     this.dessinerSelection('neutre');
   }
 
@@ -436,22 +334,10 @@ export class VuePlateau {
   }
 
   private ajouter(i: number): boolean {
-    const t = this.plateau.tuiles[i] ?? null;
-    if (!estSelectionnable(t)) return false;
-    const n = this.chemin.length;
-    if (n > 0 && this.chemin[n - 1] === i) return false;
-    // Retour arrière : revenir sur l'avant-dernière lettre retire la dernière.
-    if (n >= 2 && this.chemin[n - 2] === i) {
-      this.chemin.pop();
-      this.opts.onChange(this.chemin);
-      return true;
-    }
-    if (this.chemin.includes(i)) return false;
-    if (n > 0 && !sontVoisines(this.plateau, this.chemin[n - 1]!, i)) return false;
-    this.chemin.push(i);
-    this.opts.onSelectionTuile(this.chemin.length - 1);
-    this.opts.onChange(this.chemin);
-    return true;
+    const r = this.sel.ajouter(i);
+    if (r === 'ajoutee') this.opts.onSelectionTuile(this.chemin.length - 1);
+    if (r) this.opts.onChange(this.chemin);
+    return r !== null;
   }
 
   private installerEntrees(): void {
@@ -469,24 +355,18 @@ export class VuePlateau {
       svg.setPointerCapture(ev.pointerId);
       this.bougeDepuisDepart = false;
       this.depart = i;
-      const n = this.chemin.length;
+      const avant = this.chemin.length;
       // Mode « appuis successifs » : une sélection en cours se prolonge ou se valide.
-      if (n > 0 && !this.glisse) {
-        if (this.chemin[n - 1] === i) {
-          this.depart = null;
-          this.opts.onSoumettre(this.chemin);
-          return;
-        }
-        const k = this.chemin.indexOf(i);
-        if (k >= 0) {
-          this.chemin.length = k + 1;
-          this.opts.onChange(this.chemin);
-          return;
-        }
-        if (sontVoisines(this.plateau, this.chemin[n - 1]!, i) && this.ajouter(i)) return;
+      const r = this.sel.appui(i, this.glisse);
+      if (r === 'soumettre') {
+        this.depart = null;
+        this.opts.onSoumettre(this.chemin);
+        return;
       }
-      this.chemin = [];
-      this.ajouter(i);
+      if (r === 'ajoutee') this.opts.onSelectionTuile(this.chemin.length - 1);
+      else if (r === 'nouvelle' && this.chemin.length > 0) this.opts.onSelectionTuile(0);
+      // Toujours notifier (même un chemin vidé sur une case injouable, pour effacer l'aperçu).
+      if (r !== 'nouvelle' || this.chemin.length > 0 || avant > 0) this.opts.onChange(this.chemin);
     });
     svg.addEventListener('pointermove', (ev) => {
       if (ev.pointerId !== this.pointeurActif || this.verrou || this.depart === null) return;
