@@ -39,9 +39,10 @@ html.reduit .flotteurs { display: none; }
   .titre-virgule { width: 64px; margin-top: 2vh; }
 }
 
-/* Téléphone couché, en partie : le plateau occupe la colonne de droite sur toute la hauteur
-   (plus besoin de faire défiler la page pour atteindre la dernière rangée), le reste à gauche. */
-@media (orientation: landscape) and (max-height: 520px) {
+/* Téléphone couché ou petit écran d'ordinateur (hauteur ≤ 700 px), en partie : le plateau occupe
+   la colonne de droite sur toute la hauteur (plus besoin de faire défiler la page pour atteindre
+   la dernière rangée, et il n'est plus réduit à la moitié de l'écran), le reste à gauche. */
+@media (orientation: landscape) and (max-height: 700px) and (min-aspect-ratio: 4/3) {
   .ecran.jeu {
     max-width: 920px; height: 100dvh; min-height: 0; display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-rows: auto auto auto 1fr auto;

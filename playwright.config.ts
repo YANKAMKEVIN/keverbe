@@ -19,16 +19,26 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   timeout: 60_000,
   reporter: process.env.CI ? [['list'], ['github']] : 'list',
+  // Machine partagée : vérifie que le serveur lancé sert bien KEVERBE avant le premier test.
+  globalSetup: './tests/e2e/verifier-serveur.ts',
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     trace: 'off',
     locale: 'fr-FR',
-    viewport: { width: 390, height: 844 },
-    deviceScaleFactor: 2,
-    isMobile: true,
-    hasTouch: true,
   },
-  projects: [{ name: 'telephone' }],
+  projects: [
+    {
+      name: 'telephone',
+      testIgnore: /ordinateur\.spec\.ts/,
+      use: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+    },
+    {
+      // Souris, sans écran tactile : la partie et les commandes au format ordinateur.
+      name: 'ordinateur',
+      testMatch: /(ordinateur|cibles)\.spec\.ts/,
+      use: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false },
+    },
+  ],
   webServer: {
     command: `npx vite preview --host 127.0.0.1 --port ${port} --strictPort`,
     url: `http://127.0.0.1:${port}/`,
