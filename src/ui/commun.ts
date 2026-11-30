@@ -1,6 +1,7 @@
 import type { App } from './app';
 import { ICONES, virgule } from './art';
 import { formatNombre, h } from './dom';
+import { pieger } from './focus';
 
 export function icone(nom: keyof typeof ICONES): HTMLElement {
   return h('span.ic', { html: ICONES[nom] });
@@ -44,17 +45,25 @@ export interface OptionsModale {
   surFermeture?: () => void;
 }
 
-/** Fenêtre modale ; renvoie une fonction de fermeture. */
+let compteurModales = 0;
+
+/** Fenêtre modale (focus piégé dedans, Échap ferme si elle est fermable) ; renvoie une fonction de fermeture. */
 export function modale(contenu: HTMLElement, opts: OptionsModale = {}): () => void {
   const fond = h('div.voile', { role: 'dialog', 'aria-modal': 'true' });
   const boite = h('div', { class: `modale ${opts.classe ?? ''}`.trim() });
-  if (opts.titre) boite.append(h('h2.titre-modale', {}, opts.titre));
+  if (opts.titre) {
+    const id = `titre-modale-${++compteurModales}`;
+    boite.append(h('h2.titre-modale', { id }, opts.titre));
+    fond.setAttribute('aria-labelledby', id);
+  }
   boite.append(contenu);
   fond.append(boite);
   let fermee = false;
+  let liberer = (): void => {};
   const fermer = (): void => {
     if (fermee) return;
     fermee = true;
+    liberer();
     fond.classList.add('sort');
     window.setTimeout(() => fond.remove(), 200);
     opts.surFermeture?.();
@@ -68,6 +77,7 @@ export function modale(contenu: HTMLElement, opts: OptionsModale = {}): () => vo
     });
   }
   document.body.append(fond);
+  liberer = pieger(boite, opts.fermable !== false ? fermer : undefined);
   return fermer;
 }
 
@@ -91,11 +101,13 @@ export function dialogue(app: App, pages: readonly string[], humeur: 'joie' | 'c
   return new Promise((resolve) => {
     let k = 0;
     const texte = h('p.bulle-texte');
-    const suite = h('span.bulle-suite', {}, 'Toucher pour continuer');
+    // Vrai bouton : au clavier, Entrée ou Espace font avancer (le clic remonte jusqu'à la scène).
+    const suite = h('button.bulle-suite', { type: 'button' }, 'Toucher pour continuer');
     const portrait = h('div.portrait', { html: virgule(humeur) });
     const nom = h('div.bulle-nom', {}, 'Madame Virgule');
     const bulle = h('div.bulle', {}, nom, texte, suite);
-    const scene = h('div.dialogue', { role: 'dialog', 'aria-label': 'Madame Virgule' }, h('div.dialogue-corps', {}, portrait, bulle));
+    const scene = h('div.dialogue', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Madame Virgule' }, h('div.dialogue-corps', {}, portrait, bulle));
+    let liberer = (): void => {};
     let anim: number | null = null;
     const ecrire = (): void => {
       const p = pages[k] ?? '';
@@ -125,6 +137,7 @@ export function dialogue(app: App, pages: readonly string[], humeur: 'joie' | 'c
       }
       k++;
       if (k >= pages.length) {
+        liberer();
         scene.classList.add('sort');
         window.setTimeout(() => scene.remove(), 220);
         resolve();
@@ -134,6 +147,7 @@ export function dialogue(app: App, pages: readonly string[], humeur: 'joie' | 'c
     };
     scene.addEventListener('click', avancer);
     document.body.append(scene);
+    liberer = pieger(scene);
     ecrire();
   });
 }

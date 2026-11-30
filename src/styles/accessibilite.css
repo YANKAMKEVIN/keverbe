@@ -23,3 +23,5 @@ html.reduit .flotteurs { display: none; }
 .puces:has(.puce:nth-child(3)) .puce-ic .icone { width: 20px; height: 20px; }
 .puce-val { white-space: nowrap; }
 .chapitre { scroll-margin-top: 72px; }
+.ecran:focus { outline: none; }
+.modale:focus, .dialogue:focus { outline: none; }

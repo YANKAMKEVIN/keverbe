@@ -164,6 +164,8 @@ export class App {
     this.ecran?.quitter?.();
     this.ecran = ecran;
     const ancien = this.racine.firstElementChild as HTMLElement | null;
+    const actif = document.activeElement;
+    const focusPerdu = !actif || actif === document.body || (ancien?.contains(actif) ?? false);
     document.body.style.setProperty('--fond', ecran.fond ?? '#101a33');
     if (ancien && !this.sauvegarde.reglages.animationsReduites && !this.modeRobot) {
       ancien.classList.add('ecran-sortie');
@@ -175,5 +177,10 @@ export class App {
       this.racine.append(ecran.element);
     }
     window.scrollTo(0, 0);
+    // Au clavier, le focus suit l'écran : Tab repart du haut du nouvel écran au lieu du vide.
+    if (focusPerdu) {
+      ecran.element.setAttribute('tabindex', '-1');
+      ecran.element.focus({ preventScroll: true });
+    }
   }
 }
