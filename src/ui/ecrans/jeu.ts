@@ -15,6 +15,7 @@ import { terminer, terminerLibre } from './jeu/fin';
 import { creerHud } from './jeu/hud';
 import { ouvrirPause } from './jeu/pause';
 import { Tutoriel } from './jeu/tutoriel';
+import { isNative } from '../../native/natif';
 
 /** Écran de jeu : assemble l'affichage, le plateau, les bonus, le clavier et la fin de partie. */
 export function ecranJeu(app: App, def: NiveauDef): Ecran {
@@ -71,8 +72,8 @@ export function ecranJeu(app: App, def: NiveauDef): Ecran {
   };
   window.setTimeout(() => void demarrer(), 50);
 
-  // Crochets pour le robot de test de bout en bout.
-  if (app.modeRobot) {
+  // Crochets pour le robot de test de bout en bout (et le parcours au doigt de l'appli Android).
+  if (app.modeRobot || isNative()) {
     (window as unknown as Record<string, unknown>).__keverbe = {
       partie,
       occupe: () => etat.occupe,
