@@ -13,6 +13,9 @@ export interface EtatJeu {
   occupe: boolean;
   /** Score de Madame Virgule au défi du jour, calculé en différé. */
   scoreVirgule: number | null;
+  /** Mots et rimes déjà comptés au lexique (une partie relancée par « +5 mots » finit deux fois). */
+  motsEnregistres: number;
+  rimesEnregistrees: number;
 }
 
 export interface ContexteJeu {

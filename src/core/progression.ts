@@ -98,7 +98,9 @@ export function enregistrerDefi(s: Sauvegarde, cle: string, score: number, medai
   const d = s.defi;
   const avant = d.scores[cle];
   const premierEssai = !avant;
-  if (premierEssai) {
+  // Un défi plus ancien que le dernier joué (commencé avant minuit, fini après dans un autre onglet)
+  // ne fait ni reculer ni retomber la série.
+  if (premierEssai && !(d.dernierJoue && ecartJours(d.dernierJoue, cle) < 0)) {
     d.serie = d.dernierJoue && ecartJours(d.dernierJoue, cle) === 1 ? d.serie + 1 : d.dernierJoue === cle ? d.serie : 1;
     d.dernierJoue = cle;
     d.meilleureSerie = Math.max(d.meilleureSerie, d.serie);

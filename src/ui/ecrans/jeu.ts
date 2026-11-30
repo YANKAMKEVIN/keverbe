@@ -24,7 +24,7 @@ export function ecranJeu(app: App, def: NiveauDef): Ecran {
   const chapitre = CHAPITRES[def.chapitre]!;
   const campagne = def.mode === 'campagne';
   const racine = h('div.ecran.jeu', { 'data-mode': def.mode, style: `--accent:${campagne ? chapitre.accent : '#e8b44c'}` });
-  const etat: EtatJeu = { fini: false, occupe: false, scoreVirgule: null };
+  const etat: EtatJeu = { fini: false, occupe: false, scoreVirgule: null, motsEnregistres: 0, rimesEnregistrees: 0 };
 
   const hud = creerHud(app, def, partie, chapitre, () => ouvrirPause(ctx, () => terminerLibre(ctx)));
   const zonePlateau = h('div.zone-plateau', {}, hud.calque);

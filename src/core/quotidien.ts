@@ -11,6 +11,16 @@ export function cleDuJour(date: Date = new Date()): string {
   return `${date.getFullYear()}-${m}-${j}`;
 }
 
+/** Clé du jour d'un défi (celle de son plateau, pas celle de l'horloge au moment où il se termine). */
+export function cleDuDefi(def: Pick<NiveauDef, 'id'>): string {
+  return def.id.startsWith('defi-') ? def.id.slice(5) : cleDuJour();
+}
+
+/** Date locale (midi) correspondant à une clé AAAA-MM-JJ. */
+export function dateDeCle(cle: string): Date {
+  return new Date(+cle.slice(0, 4), +cle.slice(5, 7) - 1, +cle.slice(8, 10), 12);
+}
+
 /** Nombre de jours entre deux clés (b − a). */
 export function ecartJours(a: string, b: string): number {
   const da = Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10));

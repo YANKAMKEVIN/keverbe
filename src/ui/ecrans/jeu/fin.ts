@@ -3,7 +3,7 @@ import { CHAPITRES, NIVEAUX_PAR_CHAPITRE } from '../../../core/chapitres';
 import { libelleObjectif } from '../../../core/objectifs';
 import { nomMedaille, texteDePartage } from '../../../core/partage';
 import { COUPS_ACHETES, PRIX, acheter, campagneTerminee, enregistrerDefi, enregistrerMots, enregistrerNiveau, niveauOuvert } from '../../../core/progression';
-import { cleDuJour, medailleDefi } from '../../../core/quotidien';
+import { cleDuDefi, dateDeCle, medailleDefi } from '../../../core/quotidien';
 import { ICONES, iconeObjectif } from '../../art';
 import { bouton, dialogue, etoilesHtml, icone, modale, toast } from '../../commun';
 import { attendre, formatNombre, h, pluriel } from '../../dom';
@@ -12,13 +12,24 @@ import type { ContexteJeu } from './contexte';
 
 /** Fin de partie : enregistre les mots puis affiche le bilan adapté au mode. */
 export async function terminer(ctx: ContexteJeu): Promise<void> {
-  const { app, def, partie, vue, etat } = ctx;
+  const { def, partie, vue, etat } = ctx;
   etat.fini = true;
   vue.verrou = true;
-  enregistrerMots(app.sauvegarde, partie.mots, partie.stats.rimes, partie.stats.meilleurMot);
+  enregistrerNouveauxMots(ctx);
   if (def.mode === 'quotidien') return terminerDefi(ctx);
   if (partie.etat === 'gagnee') return victoire(ctx);
   return defaite(ctx);
+}
+
+/**
+ * Ajoute au lexique les mots joués depuis le dernier bilan seulement : après « +5 mots », la
+ * partie se termine une seconde fois et les premiers mots ne doivent pas compter deux fois.
+ */
+function enregistrerNouveauxMots(ctx: ContexteJeu): void {
+  const { app, partie, etat } = ctx;
+  enregistrerMots(app.sauvegarde, partie.mots.slice(etat.motsEnregistres), partie.stats.rimes - etat.rimesEnregistrees, partie.stats.meilleurMot);
+  etat.motsEnregistres = partie.mots.length;
+  etat.rimesEnregistrees = partie.stats.rimes;
 }
 
 function etoilesSonores(ctx: ContexteJeu, n: number): void {
@@ -126,14 +137,15 @@ async function terminerDefi(ctx: ContexteJeu): Promise<void> {
   const { app, def, partie, etat, racine } = ctx;
   app.audio.victoire();
   app.fx.confettis(['#e8b44c', '#f3ead6', '#e4573d']);
-  const cle = cleDuJour();
+  // Le plateau joué est celui du jour où la partie a commencé, même si elle finit après minuit.
+  const cle = cleDuDefi(def);
   const sv = etat.scoreVirgule ?? (await app.scoreVirgule(def).catch(() => 0));
   const medaille = medailleDefi(partie.score, sv);
   const bilan = enregistrerDefi(app.sauvegarde, cle, partie.score, medaille);
   app.sauver();
   await attendre(800 * app.vitesse);
   const partage = texteDePartage({
-    date: new Date(), medaille, score: partie.score, mots: partie.mots.length, meilleurMot: partie.stats.meilleurMot?.mot ?? null, serie: bilan.serie,
+    date: dateDeCle(cle), medaille, score: partie.score, mots: partie.mots.length, meilleurMot: partie.stats.meilleurMot?.mot ?? null, serie: bilan.serie,
   });
   const jours = `${bilan.serie} jour${bilan.serie > 1 ? 's' : ''}`;
   const corps = h('div.resultat', {},
@@ -174,7 +186,7 @@ async function terminerDefi(ctx: ContexteJeu): Promise<void> {
 export async function terminerLibre(ctx: ContexteJeu): Promise<void> {
   const { app, partie, etat } = ctx;
   etat.fini = true;
-  enregistrerMots(app.sauvegarde, partie.mots, partie.stats.rimes, partie.stats.meilleurMot);
+  enregistrerNouveauxMots(ctx);
   const record = partie.score > app.sauvegarde.libre.meilleurScore;
   app.sauvegarde.libre.meilleurScore = Math.max(app.sauvegarde.libre.meilleurScore, partie.score);
   app.sauver();

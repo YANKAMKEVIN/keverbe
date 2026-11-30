@@ -3,7 +3,7 @@ import { NIVEAUX_PAR_CHAPITRE } from '../../src/core/chapitres';
 import {
   PRIX, acheter, chapitreOuvert, enregistrerDefi, enregistrerNiveau, niveauCourant, niveauOuvert, serieActive, utiliserBooster, verifierSucces,
 } from '../../src/core/progression';
-import { cleDuJour, defiDuJour, ecartJours, medailleDefi } from '../../src/core/quotidien';
+import { cleDuDefi, cleDuJour, dateDeCle, defiDuJour, ecartJours, medailleDefi } from '../../src/core/quotidien';
 import { sauvegardeNeuve } from '../../src/core/sauvegarde';
 
 describe('Progression', () => {
@@ -85,5 +85,25 @@ describe('Défi du jour', () => {
     expect(medailleDefi(800, 1000)).toBe('argent');
     expect(medailleDefi(500, 1000)).toBe('bronze');
     expect(medailleDefi(100, 1000)).toBeNull();
+  });
+});
+
+describe('Défi joué à cheval sur minuit', () => {
+  it('la clé est celle du plateau joué, pas celle de l\'horloge à la fin', () => {
+    expect(cleDuDefi(defiDuJour('2026-11-29'))).toBe('2026-11-29');
+    const d = dateDeCle('2026-11-29');
+    expect(cleDuJour(d)).toBe('2026-11-29');
+    expect(d.toLocaleDateString('fr-FR')).toBe('29/11/2026');
+  });
+
+  it('un défi plus ancien que le dernier joué ne fait ni reculer ni retomber la série', () => {
+    const s = sauvegardeNeuve();
+    enregistrerDefi(s, '2026-11-27', 500, null);
+    enregistrerDefi(s, '2026-11-29', 500, null);
+    expect(s.defi.serie).toBe(1);
+    enregistrerDefi(s, '2026-11-28', 500, null);
+    expect(s.defi.dernierJoue).toBe('2026-11-29');
+    expect(s.defi.scores['2026-11-28']?.score).toBe(500);
+    expect(serieActive(s, '2026-11-30')).toBe(1);
   });
 });
