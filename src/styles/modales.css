@@ -9,7 +9,7 @@
 }
 @keyframes modale { from { transform: translateY(30px) scale(0.94); opacity: 0; } }
 .titre-modale { text-align: center; font-size: 1.6rem; margin-bottom: 14px; color: var(--or-clair); }
-.fermer { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--verre); cursor: pointer; display: grid; place-items: center; }
+.fermer { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--verre); cursor: pointer; display: grid; place-items: center; }
 .fermer .icone { width: 18px; height: 18px; }
 .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
 .actions .btn { flex: 1 1 auto; }
