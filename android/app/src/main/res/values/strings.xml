@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">KEVERBE</string>
+    <string name="title_activity_main">KEVERBE</string>
+    <string name="package_name">dev.kevin.keverbe</string>
+    <string name="custom_url_scheme">dev.kevin.keverbe</string>
+</resources>

@@ -19,6 +19,16 @@ npm run courbe     # rapport de courbe de difficulté : docs/courbe-difficulte.m
 Glisse le doigt sur les lettres (ou touche-les une à une, puis touche la dernière pour valider).
 Sur ordinateur, on peut aussi taper le mot au clavier puis Entrée.
 
+## Appli Android
+
+APK installable (Capacitor), plein écran, icône et écran de démarrage tirés de l’icône du jeu. L’APK se télécharge depuis le téléphone : <https://github.com/yankamkevin/keverbe/releases/latest/download/keverbe.apk> (l’ouvrir, puis autoriser l’installation).
+
+- Bouton retour : il fait défiler Madame Virgule, ferme la fenêtre ouverte (comme sa croix), ouvre la pause en partie, ramène à l’accueil depuis les autres écrans et ne quitte l’appli que depuis l’accueil. Le bilan de niveau reste affiché : on choisit à ses boutons.
+- Quand l’appli passe derrière, la progression est écrite, le son se coupe et la pause attend au retour.
+- Tout est embarqué, polices comprises (`src/assets/polices/`) : l’appli marche hors ligne, sans service worker.
+
+La CI (`.github/workflows/android.yml`) construit l’APK, le fait jouer au doigt sur un émulateur Android (`tests/e2e/android.mjs` : menus, Madame Virgule, mots tracés en glissant le doigt, pause, arrière-plan, paysage) puis le publie dans les Releases à chaque fusion. Signature : secrets `ANDROID_KEYSTORE_BASE64` et `ANDROID_KEYSTORE_PASSWORD`, créés par `bash mobile/creer-cle.sh`.
+
 ## Contenu
 
 - **Campagne** : 8 ateliers × 15 niveaux = 120 niveaux, chacun avec sa mécanique.

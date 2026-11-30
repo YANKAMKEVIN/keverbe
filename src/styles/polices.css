@@ -1,0 +1,6 @@
+/* Polices embarquées (Fraunces et Outfit, SIL Open Font License) : sous-ensemble latin, axes
+   variables complets, copiés de Google Fonts. Le jeu n'appelle plus aucun serveur de polices :
+   il marche hors ligne, dans l'appli Android comme dans le navigateur. */
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400 800; font-display: swap; src: url('../assets/polices/fraunces.woff2') format('woff2'); }
+@font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 400 700; font-display: swap; src: url('../assets/polices/fraunces-italique.woff2') format('woff2'); }
+@font-face { font-family: 'Outfit'; font-style: normal; font-weight: 300 700; font-display: swap; src: url('../assets/polices/outfit.woff2') format('woff2'); }

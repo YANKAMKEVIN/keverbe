@@ -1,28 +1,16 @@
-import { readFileSync } from 'node:fs';
 import { type Page, expect, test } from '@playwright/test';
 
 /**
- * Captures de référence (non-régression visuelle) : polices servies depuis le dépôt,
+ * Captures de référence (non-régression visuelle) : polices embarquées dans le jeu,
  * date et hasard fixés, animations coupées. Mettre à jour après un changement voulu :
  *   npx playwright test captures --update-snapshots
  * Les références sont dans tests/e2e/specs/__captures__/. Polices Fraunces et Outfit (OFL),
- * sous-ensemble latin copié de Google Fonts dans tests/e2e/polices/.
+ * sous-ensemble latin copié de Google Fonts dans src/assets/polices/.
  */
-
-const POLICES = new URL('../polices/', import.meta.url);
-const CSS_POLICES = `
-@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400 800; src: url(https://fonts.gstatic.com/keverbe/fraunces.woff2) format('woff2'); }
-@font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 400 700; src: url(https://fonts.gstatic.com/keverbe/fraunces-italique.woff2) format('woff2'); }
-@font-face { font-family: 'Outfit'; font-style: normal; font-weight: 300 700; src: url(https://fonts.gstatic.com/keverbe/outfit.woff2) format('woff2'); }`;
 
 test.use({ timezoneId: 'Europe/Paris' });
 
 async function preparer(page: Page): Promise<void> {
-  await page.route(/fonts\.googleapis\.com/, (r) => r.fulfill({ contentType: 'text/css', body: CSS_POLICES }));
-  await page.route(/fonts\.gstatic\.com\/keverbe\//, (r) => {
-    const nom = new URL(r.request().url()).pathname.split('/').pop()!;
-    return r.fulfill({ contentType: 'font/woff2', body: readFileSync(new URL(nom, POLICES)) });
-  });
   await page.clock.setFixedTime(new Date('2026-11-28T10:00:00+01:00'));
   // Hasard reproductible (petits décalages d'animation, particules).
   await page.addInitScript(() => {

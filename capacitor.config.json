@@ -1,0 +1,15 @@
+{
+  "appId": "dev.kevin.keverbe",
+  "appName": "KEVERBE",
+  "webDir": "dist",
+  "backgroundColor": "#101a33",
+  "loggingBehavior": "debug",
+  "android": {
+    "backgroundColor": "#101a33",
+    "allowMixedContent": false,
+    "captureInput": false
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "disable", "hidden": true }
+  }
+}
