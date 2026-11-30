@@ -43,3 +43,8 @@ export const attendre = (ms: number): Promise<void> => new Promise((r) => setTim
 export function formatNombre(n: number): string {
   return Math.round(n).toLocaleString('fr-FR').replace(/ | /g, ' ');
 }
+
+/** « 1 étoile », « 0 rime », « 12 mots » : le pluriel français ne commence qu'à 2. */
+export function pluriel(n: number, mot: string): string {
+  return `${formatNombre(n)} ${mot}${Math.abs(n) >= 2 ? 's' : ''}`;
+}

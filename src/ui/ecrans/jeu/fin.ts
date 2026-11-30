@@ -6,7 +6,7 @@ import { COUPS_ACHETES, PRIX, acheter, campagneTerminee, enregistrerDefi, enregi
 import { cleDuJour, medailleDefi } from '../../../core/quotidien';
 import { ICONES, iconeObjectif } from '../../art';
 import { bouton, dialogue, etoilesHtml, icone, modale, toast } from '../../commun';
-import { attendre, formatNombre, h } from '../../dom';
+import { attendre, formatNombre, h, pluriel } from '../../dom';
 import { nav } from '../../navigation';
 import type { ContexteJeu } from './contexte';
 
@@ -48,7 +48,7 @@ async function victoire(ctx: ContexteJeu): Promise<void> {
     h('div.res-details', {},
       partie.stats.meilleurMot ? h('p', {}, 'Meilleur mot : ', h('b', {}, partie.stats.meilleurMot.mot), ` (${formatNombre(partie.stats.meilleurMot.points)})`) : null,
       bilan.record && !bilan.premiereVictoire ? h('p.record', {}, 'Nouveau record !') : null,
-      h('p.gain', {}, icone('plume'), `+${bilan.plumes} plumes`),
+      h('p.gain', {}, icone('plume'), `+${pluriel(bilan.plumes, 'plume')}`),
     ),
   );
   const fermer = modale(corps, { titre: ['', 'Bien joué', 'Très bien joué', 'Parfait !'][etoiles], classe: 'modale-resultat', fermable: false });
@@ -146,7 +146,7 @@ async function terminerDefi(ctx: ContexteJeu): Promise<void> {
     h('div.res-details', {},
       partie.stats.meilleurMot ? h('p', {}, 'Meilleur mot : ', h('b', {}, partie.stats.meilleurMot.mot)) : null,
       h('p', {}, icone('flamme'), `Série : ${jours}`),
-      bilan.plumes ? h('p.gain', {}, icone('plume'), `+${bilan.plumes} plumes`) : h('p.note', {}, 'Entraînement : les plumes ne comptent qu\'au premier essai.'),
+      bilan.plumes ? h('p.gain', {}, icone('plume'), `+${pluriel(bilan.plumes, 'plume')}`) : h('p.note', {}, 'Entraînement : les plumes ne comptent qu\'au premier essai.'),
     ),
   );
   const fermer = modale(corps, { titre: 'Défi terminé', classe: 'modale-resultat', fermable: false });
@@ -180,7 +180,7 @@ export async function terminerLibre(ctx: ContexteJeu): Promise<void> {
   app.sauver();
   const corps = h('div.resultat', {},
     h('div.res-score', {}, h('small', {}, 'Score'), h('strong', {}, formatNombre(partie.score))),
-    h('p', {}, `${partie.mots.length} mots, dont ${partie.stats.rimes} rimes.`),
+    h('p', {}, `${pluriel(partie.mots.length, 'mot')}, dont ${pluriel(partie.stats.rimes, 'rime')}.`),
     record ? h('p.record', {}, 'Nouveau record !') : null,
   );
   const fermer = modale(corps, { titre: 'Partie libre', classe: 'modale-resultat', fermable: false });
