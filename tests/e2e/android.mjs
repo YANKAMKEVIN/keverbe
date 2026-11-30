@@ -171,7 +171,10 @@ try {
   await until(page, 'carte depuis la pause', surEcran, 10000, 'carte');
   await passerDialogues(page, 'carte (fin)');
   await retourVers(page, 'retour depuis la carte : accueil', surEcran, 'titre');
-  check(await page.evaluate(() => !!document.querySelector('.ecran.titre .primaire')?.textContent?.includes('Continuer')), 'progression gardée : « Continuer » proposé à l’accueil');
+  // Le niveau n'est pas fini (« Continuer » n'apparaît qu'après un premier niveau gagné) : on
+  // vérifie que la sauvegarde est toujours là et que l'accueil propose de reprendre.
+  const accueil = await page.evaluate(() => ({ bouton: document.querySelector('.ecran.titre .primaire')?.textContent?.trim() ?? '', sauve: (localStorage.getItem('keverbe.sauvegarde') || '').length > 20 }));
+  check(accueil.sauve && /Commencer|Continuer/.test(accueil.bouton), `sauvegarde gardée et accueil prêt (bouton « ${accueil.bouton} »)`);
   await sleep(800);
   await back();
   await sleep(2500);
