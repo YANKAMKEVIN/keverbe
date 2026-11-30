@@ -1,5 +1,6 @@
 import { choisirCoup } from '../../../core/bot';
 import { FACES, type Face } from '../../../core/lettres';
+import { lettresDeTouche } from '../../../core/saisie';
 import { PROFIL_HUMAIN } from '../../../core/profils';
 import { type Booster, PRIX, acheter, utiliserBooster } from '../../../core/progression';
 import { ICONES } from '../../art';
@@ -54,7 +55,8 @@ async function utiliser(ctx: ContexteJeu, b: Booster): Promise<void> {
   } else {
     vue.modeDesignation = !vue.modeDesignation;
     racine.classList.toggle('designation', vue.modeDesignation);
-    hud.apercuTexte(null, vue.modeDesignation ? 'Touche la lettre à changer' : '');
+    const auClavier = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches ?? false;
+    hud.apercuTexte(null, vue.modeDesignation ? (auClavier ? 'Touche la lettre à changer (ou tape-la puis Entrée)' : 'Touche la lettre à changer') : '');
   }
   hud.majBadges(racine);
 }
@@ -71,8 +73,19 @@ export function choisirJoker(ctx: ContexteJeu, idx: number): void {
   racine.classList.remove('designation');
   const grille = h('div.choix-lettres');
   const fermer = modale(h('div', {}, h('p.aide', {}, `Remplacer « ${t.face === 'QU' ? 'Qu' : t.face} » par :`), grille), { titre: 'Joker', classe: 'modale-joker' });
+  // Au clavier : taper une lettre la choisit directement (Q donne « Qu »).
+  grille.addEventListener('keydown', (e) => {
+    const l = lettresDeTouche(e.key);
+    if (!l) return;
+    const face = l === 'Q' ? 'QU' : l;
+    const cible = [...grille.querySelectorAll<HTMLButtonElement>('.choix-lettre')].find((b) => b.dataset.face === face);
+    if (cible) {
+      e.preventDefault();
+      cible.click();
+    }
+  });
   for (const f of FACES) {
-    const b = h('button.choix-lettre', { type: 'button' }, f === 'QU' ? 'Qu' : f);
+    const b = h('button.choix-lettre', { type: 'button', 'data-face': f }, f === 'QU' ? 'Qu' : f);
     b.addEventListener('click', () => {
       if (!utiliserBooster(app.sauvegarde, 'joker')) return;
       partie.changerLettre(idx, f as Face);

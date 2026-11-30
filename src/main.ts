@@ -40,7 +40,7 @@ app.surSucces = (liste) => {
 };
 
 nav.titre();
-void app.chargerDicos();
+void app.chargerDicos().then(() => app.preparerSon(), () => app.preparerSon());
 
 // Hors ligne : service worker en production (pas dans la version fichier unique).
 if (import.meta.env.PROD && import.meta.env.MODE !== 'single' && !app.modeRobot && 'serviceWorker' in navigator) {

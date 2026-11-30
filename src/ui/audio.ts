@@ -12,23 +12,67 @@ export class Audio {
   son = true;
   musique = true;
 
-  /** À appeler sur un geste de l'utilisateur (politique d'autoplay). */
-  deverrouiller(): void {
-    if (this.ctx) {
-      if (this.ctx.state === 'suspended') void this.ctx.resume();
-      return;
-    }
+  /** Bruits blancs déjà calculés, par durée (un seul tampon par sorte de bruit). */
+  private readonly bruits = new Map<number, AudioBuffer>();
+  /** Vrai dès le premier geste de l'utilisateur (avant, le contexte préparé reste muet). */
+  private deverrouille = false;
+  private repriseEnCours = false;
+
+  /**
+   * Prépare le contexte audio hors de tout geste (écran titre au repos) : la création est
+   * l'étape coûteuse (de l'ordre de 100 ms sur un téléphone moyen). Le contexte naît
+   * « suspendu », comme l'exige la politique d'autoplay ; aucun son ne sort avant
+   * `deverrouiller()`, appelé sur un vrai geste de l'utilisateur.
+   */
+  preparer(): boolean {
+    if (this.ctx) return false;
     const C = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!C) return;
-    this.ctx = new C();
-    this.maitre = this.ctx.createGain();
+    if (!C) return false;
+    let ctx: AudioContext;
+    try {
+      ctx = new C();
+    } catch {
+      return false;
+    }
+    this.ctx = ctx;
+    this.maitre = ctx.createGain();
     this.maitre.gain.value = 0.55;
-    const comp = this.ctx.createDynamicsCompressor();
-    this.maitre.connect(comp).connect(this.ctx.destination);
-    this.busMusique = this.ctx.createGain();
+    const comp = ctx.createDynamicsCompressor();
+    this.maitre.connect(comp).connect(ctx.destination);
+    this.busMusique = ctx.createGain();
     this.busMusique.gain.value = 0.22;
     this.busMusique.connect(this.maitre);
-    if (this.musique) this.demarrerMusique();
+    // Les bruits du jeu (clic, papier, cire, plomb) sont calculés ici une fois pour toutes.
+    for (const d of [0.04, 0.12, 0.15, 0.2]) this.tamponBruit(d);
+    return true;
+  }
+
+  /** À appeler sur un geste de l'utilisateur (politique d'autoplay) : ne fait que reprendre le contexte préparé. */
+  deverrouiller(): void {
+    if (!this.ctx) this.preparer();
+    const ctx = this.ctx;
+    if (!ctx) return;
+    this.deverrouille = true;
+    if (ctx.state === 'running') {
+      if (this.musique) this.demarrerMusique();
+      return;
+    }
+    if (this.repriseEnCours) return;
+    this.repriseEnCours = true;
+    ctx.resume().then(
+      () => {
+        this.repriseEnCours = false;
+        if (this.musique && ctx.state === 'running' && !document.hidden) this.demarrerMusique();
+      },
+      () => {
+        this.repriseEnCours = false;
+      },
+    );
+  }
+
+  /** État du contexte audio (tests et suivi) : absent, suspendu ou en marche. */
+  get etat(): AudioContextState | 'absent' {
+    return this.ctx?.state ?? 'absent';
   }
 
   private note(freq: number, debut: number, duree: number, type: OscillatorType, volume: number, sortie?: AudioNode): void {
@@ -58,13 +102,25 @@ export class Audio {
     this.note(freq * 5.4, t, 0.25, 'sine', vol * 0.15);
   }
 
+  /** Bruit blanc qui s'éteint (enveloppe quadratique), calculé une seule fois par durée. */
+  private tamponBruit(duree: number): AudioBuffer | null {
+    const ctx = this.ctx;
+    if (!ctx) return null;
+    let buf = this.bruits.get(duree);
+    if (!buf) {
+      const n = Math.floor(ctx.sampleRate * duree);
+      buf = ctx.createBuffer(1, n, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+      this.bruits.set(duree, buf);
+    }
+    return buf;
+  }
+
   private bruit(t: number, duree: number, vol: number, frequence: number): void {
     const ctx = this.ctx;
-    if (!ctx || !this.maitre) return;
-    const n = Math.floor(ctx.sampleRate * duree);
-    const buf = ctx.createBuffer(1, n, ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+    const buf = this.tamponBruit(duree);
+    if (!ctx || !this.maitre || !buf) return;
     const src = ctx.createBufferSource();
     src.buffer = buf;
     const f = ctx.createBiquadFilter();
@@ -81,7 +137,9 @@ export class Audio {
   }
 
   private actif(): boolean {
-    return this.son && this.ctx !== null;
+    // Contexte en marche, ou en train de reprendre sur le geste en cours (le son part dès la reprise).
+    // Jamais avant le premier geste : un contexte seulement préparé reste muet.
+    return this.son && this.ctx !== null && this.deverrouille && (this.ctx.state === 'running' || this.repriseEnCours);
   }
 
   selection(rang: number): void {
@@ -161,7 +219,7 @@ export class Audio {
    */
   mettreEnVeille(veille: boolean): void {
     const ctx = this.ctx;
-    if (!ctx) return;
+    if (!ctx || !this.deverrouille) return;
     if (veille) {
       this.arreterMusique();
       ctx.suspend().catch(() => {});
@@ -180,7 +238,7 @@ export class Audio {
 
   reglerMusique(active: boolean): void {
     this.musique = active;
-    if (active) this.demarrerMusique();
+    if (active && this.deverrouille) this.demarrerMusique();
     else this.arreterMusique();
   }
 

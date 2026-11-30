@@ -67,7 +67,7 @@ textarea.code { width: 100%; font-family: ui-monospace, monospace; font-size: 0.
 }
 .bulle-nom { font-family: var(--serif); font-style: italic; font-weight: 700; color: #b0401f; font-size: 0.95rem; }
 .bulle-texte { margin: 4px 0 6px; font-size: 1.02rem; line-height: 1.45; min-height: 2.9em; }
-.bulle-suite { display: block; text-align: right; font-size: 0.74rem; color: #6b6150; animation: clignote 1.4s ease-in-out infinite; }
+.bulle-suite { display: block; margin-left: auto; padding: 2px 0; background: none; border: 0; font: inherit; cursor: pointer; text-align: right; font-size: 0.74rem; color: #6b6150; animation: clignote 1.4s ease-in-out infinite; }
 @keyframes clignote { 50% { opacity: 0.35; } }
 
 .chargement { position: fixed; inset: 0; z-index: 80; display: grid; place-content: center; justify-items: center; gap: 14px; background: var(--fond); color: var(--texte-doux); }

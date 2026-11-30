@@ -4,7 +4,7 @@ import { cleDuJour } from '../../core/quotidien';
 import type { App, Ecran } from '../app';
 import { ICONES, logo, virgule } from '../art';
 import { bouton, compteurPlumes, icone } from '../commun';
-import { h } from '../dom';
+import { h, pluriel } from '../dom';
 import { nav } from '../navigation';
 
 export function ecranTitre(app: App): Ecran {
@@ -31,7 +31,7 @@ export function ecranTitre(app: App): Ecran {
     ),
     h('nav.titre-menu', {},
       bouton(nouveau ? 'Commencer' : 'Continuer', () => nav.carte(), 'primaire grand', 'suivant'),
-      h('p.titre-progres', {}, nouveau ? 'Madame Virgule t\'attend dans la casse.' : `${chapitre.nom} · Niveau ${courant} · ${etoilesTotales(s)} étoiles`),
+      h('p.titre-progres', {}, nouveau ? 'Madame Virgule t\'attend dans la casse.' : `${chapitre.nom} · Niveau ${courant} · ${pluriel(etoilesTotales(s), 'étoile')}`),
       h('div.titre-duo', {},
         bouton('Défi du jour', () => nav.defi(), `secondaire${defiFait ? '' : ' brille'}`, 'calendrier'),
         bouton('Partie libre', () => nav.libre(), 'secondaire', 'infini'),
