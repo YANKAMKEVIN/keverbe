@@ -70,3 +70,41 @@ test.describe('Au clavier seulement', () => {
     await expect(page.locator('.ecran.reglages')).toBeVisible();
   });
 });
+
+test('joker au clavier : taper la lettre à changer, Entrée, puis taper la nouvelle lettre', async ({ page }) => {
+  const erreurs = surveillerErreurs(page);
+  await ouvrir(page);
+  await partieLibre(page);
+  const compte = (lettre: string) =>
+    page.evaluate((l) => (window as any).__keverbe.partie.plateau.tuiles.filter((t: any) => t?.type === 'lettre' && t.face === l).length as number, lettre);
+  // Une lettre présente sur le plateau, autre que Z, et le nombre de Z avant.
+  const cible = await page.evaluate(() => {
+    const t = (window as any).__keverbe.partie.plateau.tuiles.find((x: any) => x?.type === 'lettre' && x.cire === 0 && x.face.length === 1 && x.face !== 'Z');
+    return t.face as string;
+  });
+  const zAvant = await compte('Z');
+  const cibleAvant = await compte(cible);
+  await page.getByRole('button', { name: 'Joker', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.ecran.jeu.designation')).toHaveCount(1);
+  await page.keyboard.press(cible.toLowerCase());
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.modale-joker')).toBeVisible();
+  await page.keyboard.press('z');
+  await expect(page.locator('.modale-joker')).toHaveCount(0);
+  expect(await compte('Z')).toBe(zAvant + 1);
+  expect(await compte(cible)).toBe(cibleAvant - 1);
+  expect(erreurs).toEqual([]);
+});
+
+test('joker : Échap annule la désignation sans dépenser le bonus', async ({ page }) => {
+  await ouvrir(page);
+  await partieLibre(page);
+  const jokers = () => page.evaluate(() => (window as any).__app.app.sauvegarde.boosters.joker as number);
+  const avant = await jokers();
+  await page.getByRole('button', { name: 'Joker', exact: true }).click();
+  await expect(page.locator('.ecran.jeu.designation')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ecran.jeu.designation')).toHaveCount(0);
+  expect(await jokers()).toBe(avant);
+});

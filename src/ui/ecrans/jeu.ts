@@ -42,7 +42,7 @@ export function ecranJeu(app: App, def: NiveauDef): Ecran {
   const jouer = (c: readonly number[]): void => void soumettre(ctx, c, () => terminer(ctx), () => tutoriel.finir());
 
   racine.append(...hud.elements, zonePlateau, barreBonus(ctx));
-  const retirerClavier = installerClavier(ctx, jouer);
+  const retirerClavier = installerClavier(ctx, jouer, (idx) => choisirJoker(ctx, idx));
 
   /* ---------- Démarrage ---------- */
   hud.majHud();
