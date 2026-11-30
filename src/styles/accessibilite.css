@@ -25,3 +25,31 @@ html.reduit .flotteurs { display: none; }
 .chapitre { scroll-margin-top: 72px; }
 .ecran:focus { outline: none; }
 .modale:focus, .dialogue:focus { outline: none; }
+
+/* Téléphone couché : l'écran titre passe sur deux colonnes (logo à gauche, menu à droite)
+   pour que « Commencer » reste visible sans défiler. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .ecran.titre {
+    max-width: 880px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr;
+    column-gap: 28px; align-items: center;
+  }
+  .titre .barre-haut { grid-column: 1 / -1; }
+  .titre-centre { margin-top: 0; }
+  .titre-logo { width: min(100%, 320px); }
+  .titre-virgule { width: 64px; margin-top: 2vh; }
+}
+
+/* Téléphone couché, en partie : le plateau occupe la colonne de droite sur toute la hauteur
+   (plus besoin de faire défiler la page pour atteindre la dernière rangée), le reste à gauche. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .ecran.jeu {
+    max-width: 920px; height: 100dvh; min-height: 0; display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-rows: auto auto auto 1fr auto;
+    column-gap: 22px; row-gap: 6px;
+  }
+  .jeu > :not(.zone-plateau) { grid-column: 1; }
+  .jeu > .zone-plateau { grid-column: 2; grid-row: 1 / -1; }
+  .jeu .plateau { height: 100%; max-height: calc(100dvh - var(--haut) - var(--bas) - 18px); }
+  .jeu .jauge { margin-bottom: 4px; }
+  .jeu .apercu { min-height: 44px; }
+}

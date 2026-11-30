@@ -15,6 +15,7 @@
 @keyframes tombe { from { transform: translateY(-60px) rotate(-12deg); opacity: 0; } }
 .titre-sous { font-family: var(--serif); font-style: italic; font-size: 1.35rem; color: var(--or-clair); margin: 6px 0 0; letter-spacing: 0.02em; }
 .titre-virgule { position: relative; width: 112px; margin-top: 3vh; animation: flotte 4s ease-in-out infinite; }
+.titre-virgule { pointer-events: none; }
 .titre-virgule::before { content: ''; position: absolute; inset: -40px -60px; background: radial-gradient(closest-side, rgba(232, 180, 76, 0.22), transparent); z-index: -1; }
 .virgule { width: 100%; height: auto; display: block; }
 .virgule .oeil { animation: cligne 5s infinite; transform-box: fill-box; transform-origin: center; }
