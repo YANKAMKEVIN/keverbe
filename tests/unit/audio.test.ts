@@ -184,6 +184,21 @@ describe('Son : préparation avant le premier geste', () => {
     expect(a.musiqueEnCours).toBe(false);
   });
 
+  it('appli passée en arrière-plan pendant la reprise du geste : la musique attend le retour', async () => {
+    // La WebView Android prévient l'appli sans toujours mettre document.hidden à jour.
+    const a = new Audio();
+    a.preparer();
+    geste = true;
+    a.deverrouiller(); // reprise en cours…
+    a.mettreEnVeille(true); // … et l'appli passe derrière avant qu'elle aboutisse
+    await attendre();
+    expect(a.musiqueEnCours).toBe(false);
+    a.reglerMusique(true); // même réactivée depuis les réglages, elle attend
+    expect(a.musiqueEnCours).toBe(false);
+    a.mettreEnVeille(false);
+    expect(a.musiqueEnCours).toBe(true);
+  });
+
   it('activer la musique dans les réglages avant le geste ne lance rien', () => {
     const a = new Audio();
     a.preparer();

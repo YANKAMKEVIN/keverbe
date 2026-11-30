@@ -37,5 +37,19 @@ for (const [largeur, hauteur] of [[844, 390], [667, 375]] as const) {
       await page.getByRole('button', { name: 'Pause', exact: true }).tap();
       expect(await dansLaFenetre(page, '.voile .modale')).toBe(true);
     });
+
+    test('joker : les 26 lettres se touchent sans faire défiler la fenêtre', async ({ page }) => {
+      await ouvrir(page);
+      await partieLibre(page);
+      await page.getByRole('button', { name: 'Joker', exact: true }).tap();
+      const p = await page.evaluate(() => (window as any).__keverbe.ecran(2));
+      await page.touchscreen.tap(p.x, p.y);
+      await expect(page.locator('.modale-joker')).toBeVisible();
+      await page.waitForTimeout(400); // fin de l'animation d'ouverture
+      // Avant : Y et Z sous le bord de l'écran (6 colonnes sur 5 rangées).
+      const cachees = await page.locator('.choix-lettre').evaluateAll((els) =>
+        els.filter((el) => el.getBoundingClientRect().bottom > innerHeight + 1).map((el) => el.textContent));
+      expect(cachees).toEqual([]);
+    });
   });
 }

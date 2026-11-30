@@ -17,6 +17,8 @@ export class Audio {
   /** Vrai dès le premier geste de l'utilisateur (avant, le contexte préparé reste muet). */
   private deverrouille = false;
   private repriseEnCours = false;
+  /** Appli en arrière-plan ou onglet caché (la WebView Android ne met pas toujours document.hidden à jour). */
+  private enVeille = false;
 
   /**
    * Prépare le contexte audio hors de tout geste (écran titre au repos) : la création est
@@ -54,7 +56,7 @@ export class Audio {
     if (!ctx) return;
     this.deverrouille = true;
     if (ctx.state === 'running') {
-      if (this.musique) this.demarrerMusique();
+      if (this.musique && !this.enVeille) this.demarrerMusique();
       return;
     }
     if (this.repriseEnCours) return;
@@ -62,7 +64,8 @@ export class Audio {
     ctx.resume().then(
       () => {
         this.repriseEnCours = false;
-        if (this.musique && ctx.state === 'running' && !document.hidden) this.demarrerMusique();
+        // Passé en arrière-plan pendant la reprise : la musique attend le retour.
+        if (this.musique && ctx.state === 'running' && !this.enVeille && !document.hidden) this.demarrerMusique();
       },
       () => {
         this.repriseEnCours = false;
@@ -218,6 +221,7 @@ export class Audio {
    * (aucun calcul ni minuterie en arrière-plan, batterie préservée).
    */
   mettreEnVeille(veille: boolean): void {
+    this.enVeille = veille;
     const ctx = this.ctx;
     if (!ctx || !this.deverrouille) return;
     if (veille) {
@@ -238,7 +242,7 @@ export class Audio {
 
   reglerMusique(active: boolean): void {
     this.musique = active;
-    if (active && this.deverrouille) this.demarrerMusique();
+    if (active && this.deverrouille && !this.enVeille) this.demarrerMusique();
     else this.arreterMusique();
   }
 

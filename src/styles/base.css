@@ -89,7 +89,7 @@ h1, h2 { font-family: var(--serif); font-weight: 650; letter-spacing: -0.01em; m
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(6px);
 }
-.btn.lien { background: transparent; color: var(--texte-doux); padding: 0.6em 0.8em; }
+.btn.lien { background: transparent; color: var(--texte-doux); padding: 0.6em 0.8em; min-height: 44px; }
 .btn.danger { background: linear-gradient(180deg, #f07a62, #c9402b); color: #fff; box-shadow: 0 4px 0 #7c1d12; }
 .btn.danger-texte { color: #f08a74; }
 .btn.grand { font-size: 1.15rem; padding: 0.95em 1.6em; width: 100%; }

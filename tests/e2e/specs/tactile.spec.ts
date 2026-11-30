@@ -100,4 +100,36 @@ test.describe('Jouer au doigt', () => {
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => (window as any).__keverbe.partie.mots.length === 1);
   });
+
+  test('joker au doigt : toucher la lettre à changer ouvre le choix, sans choisir à la place du joueur', async ({ page }) => {
+    const etat = (i: number) => page.evaluate((k) => ({
+      face: (window as any).__keverbe.partie.plateau.tuiles[k]?.face as string,
+      jokers: (window as any).__app.app.sauvegarde.boosters.joker as number,
+    }), i);
+    const n = await page.evaluate(() => (window as any).__keverbe.partie.plateau.tuiles.length as number);
+    // Le relâcher du doigt tombait sur la grille des lettres ouverte dessous : une lettre au hasard
+    // remplaçait celle désignée et le joker était dépensé (3 cases sur 10 avant la correction).
+    for (let i = 1; i < n; i += 4) {
+      const avant = await etat(i);
+      if (!avant.face) continue;
+      await page.getByRole('button', { name: 'Joker', exact: true }).tap();
+      const p = await page.evaluate((k) => (window as any).__keverbe.ecran(k), i);
+      await page.touchscreen.tap(p.x, p.y);
+      await expect(page.locator('.modale-joker')).toBeVisible();
+      await page.waitForTimeout(150);
+      expect(await etat(i), `case ${i}`).toEqual(avant);
+      await expect(page.locator('.modale-joker')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.voile')).toHaveCount(0);
+    }
+    // Un vrai toucher dans la grille choisit bien la lettre.
+    const avant = await etat(2);
+    await page.getByRole('button', { name: 'Joker', exact: true }).tap();
+    const p = await page.evaluate(() => (window as any).__keverbe.ecran(2));
+    await page.touchscreen.tap(p.x, p.y);
+    const nouvelle = avant.face === 'Z' ? 'W' : 'Z';
+    await page.locator(`.choix-lettre[data-face="${nouvelle}"]`).tap();
+    await expect(page.locator('.voile')).toHaveCount(0);
+    expect(await etat(2)).toEqual({ face: nouvelle, jokers: avant.jokers - 1 });
+  });
 });

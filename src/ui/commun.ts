@@ -58,6 +58,20 @@ export function modale(contenu: HTMLElement, opts: OptionsModale = {}): () => vo
   }
   boite.append(contenu);
   fond.append(boite);
+  // Clic fantôme : une fenêtre ouverte au toucher (joker : la lettre désignée au doigt) reçoit le
+  // « click » que le navigateur émet au relâcher du même doigt, qui pressait alors le bouton
+  // placé dessous. Un clic de pointeur ne compte que s'il a commencé dans la fenêtre ; le clavier
+  // (Entrée, Espace) et les clics programmés (detail = 0) passent toujours.
+  let pointeurDedans = false;
+  fond.addEventListener('pointerdown', () => {
+    pointeurDedans = true;
+  }, true);
+  fond.addEventListener('click', (e) => {
+    if (e.detail > 0 && !pointeurDedans) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
   let fermee = false;
   let liberer = (): void => {};
   const fermer = (): void => {
