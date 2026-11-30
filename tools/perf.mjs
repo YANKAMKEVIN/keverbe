@@ -4,7 +4,8 @@
  *   - premier affichage (First Contentful Paint),
  *   - dictionnaire prêt (depuis le début de la navigation),
  *   - plus longue tâche bloquante du fil principal pendant le démarrage,
- *   - plus longue tâche bloquante à l'ouverture du défi du jour (score de Madame Virgule).
+ *   - plus longue tâche bloquante à l'ouverture du défi du jour (score de Madame Virgule),
+ *   - premier appui : temps de traitement du tout premier « pointerdown » (le son s'y déverrouille).
  * Affiche la médiane des essais. Usage : npm run perf [-- --essais=7 --ralenti=4 --dist=autre/dist]
  */
 import { createServer } from 'node:http';
@@ -38,6 +39,10 @@ const OBSERVATEUR = () => {
   new PerformanceObserver((l) => {
     for (const e of l.getEntries()) window.__taches.push({ debut: e.startTime, duree: e.duration });
   }).observe({ type: 'longtask', buffered: true });
+  window.__appuis = [];
+  new PerformanceObserver((l) => {
+    for (const e of l.getEntries()) if (e.name === 'pointerdown') window.__appuis.push(e.processingEnd - e.processingStart);
+  }).observe({ type: 'event', durationThreshold: 16, buffered: true });
 };
 
 const navigateur = await chromium.launch();
@@ -54,7 +59,8 @@ for (let k = 0; k < ESSAIS; k++) {
   await page.goto(`http://127.0.0.1:${port}/?robot`);
   await page.waitForFunction(() => window.__app?.app.dicos != null, null, { timeout: 60_000 });
   const pret = await page.evaluate(() => performance.now());
-  await page.waitForTimeout(300);
+  // Le son se prépare quand le titre est au repos : on laisse ce repos arriver, comme un joueur qui lit l'écran.
+  await page.waitForTimeout(1500);
   const demarrage = await page.evaluate(() => ({
     fcp: performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? NaN,
     taches: window.__taches.slice(),
@@ -69,6 +75,8 @@ for (let k = 0; k < ESSAIS; k++) {
   const tDefi = (await page.evaluate(() => performance.now())) - t0;
   await page.waitForTimeout(300);
   const toutes = await page.evaluate(() => window.__taches.slice());
+  // Moins de 16 ms : l'évènement n'est pas rapporté, le traitement est compté nul.
+  const premierAppui = await page.evaluate(() => window.__appuis[0] ?? 0);
   const max = (l) => l.reduce((m, t) => Math.max(m, t.duree), 0);
   resultats.push({
     fcp: demarrage.fcp,
@@ -78,6 +86,7 @@ for (let k = 0; k < ESSAIS; k++) {
     longueDefi: max(toutes.slice(avantDefi)),
     totalBloqueDefi: toutes.slice(avantDefi).reduce((s, t) => s + t.duree, 0),
     scoreDefi: tDefi,
+    premierAppui,
     worker: demarrage.worker,
   });
   await ctx.close();
@@ -94,4 +103,5 @@ console.log(`  temps bloqué au démarrage (total)  : ${r('totalBloqueDemarrage'
 console.log(`  défi : score de Mme Virgule affiché: ${r('scoreDefi')} ms`);
 console.log(`  plus longue tâche à l'ouverture du défi : ${r('longueDefi')} ms`);
 console.log(`  temps bloqué à l'ouverture du défi (total) : ${r('totalBloqueDefi')} ms`);
+console.log(`  premier appui (son déverrouillé)   : ${r('premierAppui')} ms de traitement`);
 console.log(JSON.stringify(resultats));
