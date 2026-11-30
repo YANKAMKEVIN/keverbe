@@ -63,4 +63,47 @@ test.describe('Fin de partie', () => {
     expect(s.plumes).toBe(60);
     expect(erreurs).toEqual([]);
   });
+
+  test('atelier fini sans assez d’étoiles : Madame Virgule parle avant le bilan, qui garde ensuite le focus clavier', async ({ page }) => {
+    const erreurs = surveillerErreurs(page);
+    await ouvrir(page);
+    await page.evaluate(() => {
+      const s = (window as any).__app.app.sauvegarde;
+      for (let n = 1; n <= 14; n++) s.niveaux[`n${n}`] = { etoiles: 1, meilleur: 100 };
+    });
+    await page.getByRole('button', { name: 'Commencer', exact: true }).click();
+    await page.locator('.niveau.courant').click();
+    await expect(page.locator('.jeu-titre')).toContainText('Niveau 15');
+    await page.waitForFunction(() => !document.querySelector('.dialogue') && !(window as any).__keverbe.occupe());
+    // Objectifs presque atteints : le prochain mot gagne le niveau (14 + 3 étoiles < 20 pour l'atelier 2).
+    await page.evaluate(() => {
+      const p = (window as any).__keverbe.partie;
+      for (const [k, o] of p.def.objectifs.entries()) {
+        if (o.type === 'score') p.score = o.cible;
+        else if (o.type === 'long') p.compteurs.long.set(o.longueur, o.cible);
+        else p.compteurs[o.type] = o.cible;
+        p.progres[k] = o.cible;
+      }
+    });
+    const mot = await page.evaluate(() => {
+      const k = (window as any).__keverbe;
+      return (k.indice() as number[]).map((i) => k.partie.plateau.tuiles[i].face).join('');
+    });
+    await page.keyboard.type(mot.toLowerCase());
+    await page.keyboard.press('Enter');
+    // Madame Virgule d'abord, seule à l'écran (avant : derrière la fenêtre du bilan, avec le focus).
+    await expect(page.locator('.dialogue')).toBeVisible();
+    await expect(page.locator('.modale-resultat')).toHaveCount(0);
+    for (let n = 0; n < 10 && (await page.locator('.dialogue:not(.sort)').count()); n++) await page.keyboard.press('Enter');
+    await expect(page.locator('.modale-resultat')).toBeVisible();
+    await expect(page.locator('.modale-resultat')).toContainText('20 étoiles');
+    await expect(page.locator('.dialogue')).toHaveCount(0);
+    // Au clavier, Tab atteint les boutons du bilan et Entrée les active.
+    await page.keyboard.press('Tab');
+    await expect.poll(() => page.evaluate(() => document.activeElement?.closest('.modale-resultat') !== null)).toBe(true);
+    await page.getByRole('button', { name: 'Carte', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.ecran.carte')).toBeVisible();
+    expect(erreurs).toEqual([]);
+  });
 });

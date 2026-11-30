@@ -53,6 +53,10 @@ async function victoire(ctx: ContexteJeu): Promise<void> {
   const derniere = def.numero === NOMBRE_NIVEAUX;
   const finChapitre = def.numero % NIVEAUX_PAR_CHAPITRE === 0;
   const suivantOuvert = niveauOuvert(app.sauvegarde, def.numero + 1);
+  const campagneFinie = derniere && campagneTerminee(app.sauvegarde);
+  // Atelier fini sans assez d'étoiles pour le suivant : Madame Virgule parle avant le bilan
+  // (elle s'affichait derrière la fenêtre et lui prenait le focus clavier).
+  if (finChapitre && !suivantOuvert && !campagneFinie) await dialogue(app, [chapitre.fin], 'joie');
   const corps = h('div.resultat', {},
     etoilesHtml(etoiles, 3, 'grandes anime'),
     h('div.res-score', {}, h('small', {}, 'Score'), h('strong', {}, formatNombre(partie.score))),
@@ -72,7 +76,7 @@ async function victoire(ctx: ContexteJeu): Promise<void> {
     fermer();
     nav.jeu(def);
   }, 'secondaire', 'rejouer'));
-  if (derniere && campagneTerminee(app.sauvegarde)) {
+  if (campagneFinie) {
     actions.append(bouton('La suite…', async () => {
       fermer();
       await dialogue(app, [chapitre.fin], 'joie');
@@ -89,7 +93,6 @@ async function victoire(ctx: ContexteJeu): Promise<void> {
   } else if (finChapitre) {
     const prochain = CHAPITRES[def.chapitre + 1];
     corps.append(h('p.note', {}, prochain ? `${prochain.nom} s'ouvre avec ${prochain.etoilesRequises} étoiles. Rejoue des niveaux pour en gagner !` : ''));
-    void dialogue(app, [chapitre.fin], 'joie');
   }
   corps.append(actions);
 }
