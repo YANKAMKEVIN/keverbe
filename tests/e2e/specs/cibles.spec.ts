@@ -58,6 +58,15 @@ test('toutes les commandes font au moins 44 px et ne sont pas recouvertes, sur c
 
   await partieLibre(page);
   await cibles(page, 'partie');
+  // Joker : la grille des 26 lettres.
+  await page.getByRole('button', { name: 'Joker', exact: true }).click();
+  const p = await page.evaluate(() => (window as any).__keverbe.ecran(2));
+  await page.mouse.click(p.x, p.y);
+  await expect(page.locator('.modale-joker')).toBeVisible();
+  await page.waitForTimeout(400);
+  await cibles(page, 'joker');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.voile')).toHaveCount(0);
   await page.getByRole('button', { name: 'Pause', exact: true }).click();
   await expect(page.locator('.menu-pause')).toBeVisible();
   await page.waitForTimeout(400);

@@ -40,7 +40,10 @@
 .achat { text-align: center; }
 .achat-ic { width: 64px; margin: 0 auto 8px; color: var(--or-clair); }
 .achat-ic .icone { width: 64px; height: 64px; }
-.choix-lettres { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+/* Au moins 44 px par lettre (5 colonnes sur 320 px, 6 en portrait) ; téléphone couché : fenêtre
+   plus large, les 26 lettres tiennent sur 3 rangées sans défiler. */
+.choix-lettres { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+@media (orientation: landscape) and (max-height: 520px) { .modale-joker { width: min(100%, 640px); } }
 .choix-lettre {
   aspect-ratio: 1; border: 0; border-radius: 12px; cursor: pointer; font-family: var(--serif); font-weight: 700; font-size: 1.3rem;
   background: linear-gradient(180deg, #fffaf0, #e3d2ae); color: #14203d; box-shadow: inset 0 -3px 0 rgba(120, 90, 40, 0.3);
