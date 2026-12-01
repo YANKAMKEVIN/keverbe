@@ -55,7 +55,8 @@ export function ecranJeu(app: App, def: NiveauDef): Ecran {
     // Premier niveau jamais joué : aucune parole avant le premier geste, la main montre un mot.
     // Madame Virgule raconte l'atelier à l'arrivée sur la carte (voir ecranCarte).
     const premierPas = campagne && def.numero === 1 && !app.sauvegarde.vus.includes('tuto');
-    if (campagne && !premierPas && (def.numero - 1) % NIVEAUX_PAR_CHAPITRE === 0 && !app.sauvegarde.vus.includes(cleIntro)) {
+    // L'histoire du premier atelier se raconte sur la carte, jamais par-dessus le niveau 1.
+    if (campagne && def.chapitre > 0 && (def.numero - 1) % NIVEAUX_PAR_CHAPITRE === 0 && !app.sauvegarde.vus.includes(cleIntro)) {
       app.sauvegarde.vus.push(cleIntro);
       app.sauver();
       await dialogue(app, chapitre.intro, 'joie');

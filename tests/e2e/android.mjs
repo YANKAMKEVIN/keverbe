@@ -159,8 +159,10 @@ try {
 
   // « Retour à la carte » au doigt, puis accueil et sortie au bouton retour.
   await tapOn(page, 'text=Retour à la carte');
-  await until(page, 'carte depuis la pause', surEcran, 10000, 'carte');
-  await passerDialogues(page, 'carte (fin)');
+  await until(page, 'carte depuis la pause', () => !!document.querySelector('#app > .ecran.carte'), 10000);
+  // Madame Virgule accueille l'apprenti à sa première arrivée sur la carte : on la laisse entrer.
+  if (!check(await page.waitForFunction(() => !!document.querySelector('.dialogue:not(.sort)'), null, { timeout: 5000 }).then(() => true, () => false), 'première arrivée sur la carte : Madame Virgule accueille l’apprenti')) await diag('accueil sur la carte');
+  await passerDialogues(page, 'carte (accueil de Madame Virgule)');
   await retourVers(page, 'retour depuis la carte : accueil', surEcran, 'titre');
   // Le niveau n'est pas fini (« Continuer » n'apparaît qu'après un premier niveau gagné) : on
   // vérifie que la sauvegarde est toujours là et que l'accueil propose de reprendre.
