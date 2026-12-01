@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ouvrir, partieLibre, sansDebordement, surveillerErreurs } from './outils';
+import { ouvrir, partieLibre, sansDebordement, surveillerErreurs, versLaCarte } from './outils';
 
 test('traversée de tous les écrans, aller et retour', async ({ page }) => {
   const erreurs = surveillerErreurs(page);
@@ -8,8 +8,7 @@ test('traversée de tous les écrans, aller et retour', async ({ page }) => {
   const titre = page.locator('.ecran.titre');
 
   // Carte de la campagne.
-  await page.getByRole('button', { name: 'Commencer', exact: true }).click();
-  await expect(page.locator('.ecran.carte')).toBeVisible();
+  await versLaCarte(page);
   await expect(page.locator('.niveau.courant')).toHaveCount(1);
   await sansDebordement(page);
   await retour('Accueil');
@@ -47,13 +46,10 @@ test('traversée de tous les écrans, aller et retour', async ({ page }) => {
   await page.getByRole('button', { name: 'Accueil', exact: true }).click();
   await expect(titre).toBeVisible();
 
-  // Premier niveau : Madame Virgule parle, puis le plateau apparaît.
+  // Premier niveau depuis la carte : Madame Virgule a déjà parlé, le plateau apparaît tout de suite.
   await page.getByRole('button', { name: 'Commencer', exact: true }).click();
   await page.locator('.niveau.courant').click();
-  await expect(page.locator('.dialogue')).toBeVisible();
-  while (await page.locator('.dialogue:not(.sort)').count()) {
-    await page.locator('.dialogue:not(.sort)').first().click({ force: true }).catch(() => {});
-  }
+  await expect(page.locator('.dialogue')).toHaveCount(0);
   await expect(page.locator('.ecran.jeu[data-mode="campagne"] svg.plateau')).toBeVisible();
   await expect(page.locator('.jeu-titre')).toContainText('Niveau 1');
   await page.getByRole('button', { name: 'Pause', exact: true }).click();

@@ -66,7 +66,7 @@ test.describe('Fumée', () => {
     });
     await ouvrir(page);
     await page.getByRole('button', { name: 'Commencer', exact: true }).click();
-    await expect(page.locator('.ecran.carte')).toBeVisible();
+    await expect(page.locator('.ecran.jeu[data-mode="campagne"]')).toBeVisible();
     expect(erreurs).toEqual([]);
   });
 });

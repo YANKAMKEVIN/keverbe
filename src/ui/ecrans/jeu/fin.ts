@@ -1,10 +1,11 @@
 import { NOMBRE_NIVEAUX, niveau } from '../../../core/campagne';
 import { CHAPITRES, NIVEAUX_PAR_CHAPITRE } from '../../../core/chapitres';
+import { phrasePerformance, raisonDefaite, titreVictoire } from '../../../core/eloges';
 import { libelleObjectif } from '../../../core/objectifs';
 import { nomMedaille, texteDePartage } from '../../../core/partage';
-import { COUPS_ACHETES, PRIX, acheter, campagneTerminee, enregistrerDefi, enregistrerMots, enregistrerNiveau, niveauOuvert } from '../../../core/progression';
+import { COUPS_ACHETES, PRIX, acheter, campagneTerminee, enregistrerDefi, enregistrerMots, enregistrerNiveau, etoilesTotales, niveauOuvert } from '../../../core/progression';
 import { cleDuDefi, dateDeCle, medailleDefi } from '../../../core/quotidien';
-import { ICONES, iconeObjectif } from '../../art';
+import { ICONES, iconeObjectif, virgule } from '../../art';
 import { bouton, dialogue, etoilesHtml, icone, modale, toast } from '../../commun';
 import { attendre, formatNombre, h, pluriel } from '../../dom';
 import { nav } from '../../navigation';
@@ -38,6 +39,7 @@ function etoilesSonores(ctx: ContexteJeu, n: number): void {
 
 async function victoire(ctx: ContexteJeu): Promise<void> {
   const { app, def, partie, hud, chapitre } = ctx;
+  const coupsDavance = Number.isFinite(partie.coupsRestants) ? partie.coupsRestants : 0;
   app.audio.victoire();
   hud.banniere('Atelier en ordre !', 'victoire');
   app.fx.confettis([chapitre.accent, '#f3ead6', '#e8b44c', '#e4573d']);
@@ -57,16 +59,27 @@ async function victoire(ctx: ContexteJeu): Promise<void> {
   // Atelier fini sans assez d'étoiles pour le suivant : Madame Virgule parle avant le bilan
   // (elle s'affichait derrière la fenêtre et lui prenait le focus clavier).
   if (finChapitre && !suivantOuvert && !campagneFinie) await dialogue(app, [chapitre.fin], 'joie');
-  const corps = h('div.resultat', {},
+  // Le bilan arrive en file (une ligne toutes les 300 ms) : étoiles, score, exploit, gain, puis la
+  // prochaine récompense en dernier. Les boutons sont là tout de suite : rien ne bloque la main.
+  const prochainAtelier = CHAPITRES[def.chapitre + 1];
+  const manque = prochainAtelier ? prochainAtelier.etoilesRequises - etoilesTotales(app.sauvegarde) : 0;
+  const suite = campagneFinie ? 'Tous les ateliers sont en ordre !'
+    : !finChapitre ? `Niveau ${def.numero + 1} ouvert`
+    : prochainAtelier && manque > 0 ? `Encore ${pluriel(manque, 'étoile')} pour ouvrir ${prochainAtelier.nom}`
+    : prochainAtelier ? `${prochainAtelier.nom} t'ouvre ses portes`
+    : 'Dernier atelier terminé !';
+  const corps = h('div.resultat.file', {},
+    h('div.res-portrait', { html: virgule(etoiles === 3 ? 'surprise' : 'joie') }),
     etoilesHtml(etoiles, 3, 'grandes anime'),
     h('div.res-score', {}, h('small', {}, 'Score'), h('strong', {}, formatNombre(partie.score))),
+    h('p.res-exploit', {}, phrasePerformance({ ...partie.stats, coupsRestants: coupsDavance })),
     h('div.res-details', {},
-      partie.stats.meilleurMot ? h('p', {}, 'Meilleur mot : ', h('b', {}, partie.stats.meilleurMot.mot), ` (${formatNombre(partie.stats.meilleurMot.points)})`) : null,
       bilan.record && !bilan.premiereVictoire ? h('p.record', {}, 'Nouveau record !') : null,
       h('p.gain', {}, icone('plume'), `+${pluriel(bilan.plumes, 'plume')}`),
     ),
+    h('p.res-suite', {}, icone('etoile'), suite),
   );
-  const fermer = modale(corps, { titre: ['', 'Bien joué', 'Très bien joué', 'Parfait !'][etoiles], classe: 'modale-resultat', fermable: false });
+  const fermer = modale(corps, { titre: titreVictoire(etoiles, def.numero, partie.score), classe: 'modale-resultat', fermable: false });
   etoilesSonores(ctx, etoiles);
   const actions = h('div.actions');
   actions.append(bouton('Carte', () => {
@@ -107,8 +120,8 @@ async function defaite(ctx: ContexteJeu): Promise<void> {
     return o.type === 'score' ? `${formatNombre(partie.score)}/${formatNombre(o.cible)}` : `${partie.progres[k]}/${o.cible}`;
   };
   const corps = h('div.resultat.defaite', {},
-    h('div.portrait-petit', { html: '' }),
-    h('p', {}, 'Plus de mots disponibles… Il manquait si peu !'),
+    h('div.res-portrait', { html: virgule('calme') }),
+    h('p.res-raison', {}, raisonDefaite(def.objectifs, def.objectifs.map((o, k) => (o.type === 'score' ? partie.score : partie.progres[k] ?? 0)))),
     h('div.objectifs-liste', {}, ...def.objectifs.map((o, k) => h('p', { class: partie.progres[k]! >= o.cible ? 'fait' : '' }, h('span.puce-ic', { html: iconeObjectif(o.type) }), `${libelleObjectif(o)} — ${ligne(k)}`))),
   );
   const fermer = modale(corps, { titre: 'Presque !', classe: 'modale-resultat', fermable: false });

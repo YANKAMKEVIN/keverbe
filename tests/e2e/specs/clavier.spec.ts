@@ -9,23 +9,32 @@ const focus = (page: Page) =>
   });
 
 test.describe('Au clavier seulement', () => {
-  test('premier niveau : on passe Madame Virgule à la touche Entrée, puis on joue un mot au clavier', async ({ page }) => {
+  test('carte après le premier niveau : Madame Virgule garde le focus et se passe à la touche Entrée', async ({ page }) => {
+    const erreurs = surveillerErreurs(page);
+    await ouvrir(page);
+    await page.getByRole('button', { name: 'Commencer', exact: true }).click();
+    await page.getByRole('button', { name: 'Pause', exact: true }).click();
+    await page.getByRole('button', { name: 'Retour à la carte', exact: true }).click();
+    await expect(page.locator('.dialogue')).toBeVisible();
+    await expect.poll(async () => (await focus(page)).classe).toContain('bulle-suite');
+    // Tab ne s'échappe pas vers la carte cachée derrière Madame Virgule.
+    await page.keyboard.press('Tab');
+    expect((await focus(page)).classe).toContain('bulle-suite');
+    for (let n = 0; n < 30 && (await page.locator('.dialogue:not(.sort)').count()); n++) await page.keyboard.press('Enter');
+    await expect(page.locator('.dialogue')).toHaveCount(0);
+    // Le focus revient à la carte : Tab mène à ses commandes, pas au vide.
+    await page.keyboard.press('Tab');
+    expect((await focus(page)).classe).toMatch(/btn|niveau/);
+    expect(erreurs).toEqual([]);
+  });
+
+  test('premier lancement : « Commencer » à la touche Entrée, puis on joue un mot au clavier', async ({ page }) => {
     const erreurs = surveillerErreurs(page);
     await ouvrir(page);
     await page.getByRole('button', { name: 'Commencer', exact: true }).focus();
     await page.keyboard.press('Enter');
-    await expect(page.locator('.ecran.carte')).toBeVisible();
-    // Le focus a suivi l'écran : Tab mène aux commandes de la carte, pas au vide.
-    await page.keyboard.press('Tab');
-    expect((await focus(page)).classe).toMatch(/btn|niveau/);
-    await page.locator('.niveau.courant').focus();
-    await page.keyboard.press('Enter');
-    await expect(page.locator('.dialogue')).toBeVisible();
-    await expect.poll(async () => (await focus(page)).classe).toContain('bulle-suite');
-    // Tab ne s'échappe pas vers l'écran de jeu caché derrière Madame Virgule.
-    await page.keyboard.press('Tab');
-    expect((await focus(page)).classe).toContain('bulle-suite');
-    for (let n = 0; n < 30 && (await page.locator('.dialogue:not(.sort)').count()); n++) await page.keyboard.press('Enter');
+    // Premier lancement : le niveau 1 s'ouvre tout de suite, sans carte ni dialogue.
+    await expect(page.locator('.jeu-titre')).toContainText('Niveau 1');
     await expect(page.locator('.dialogue')).toHaveCount(0);
     await page.waitForFunction(() => (window as any).__keverbe && !(window as any).__keverbe.occupe());
     const { mot } = await motSuggere(page);

@@ -25,9 +25,14 @@ export class Tutoriel {
       { duration: 2600, iterations: Infinity, easing: 'ease-in-out' },
     );
     vue.montrerIndice(coup.chemin);
+    // Le mot montré reste éclairé, les autres lettres s'assombrissent jusqu'au premier toucher.
+    const { racine } = this.ctx;
+    racine.classList.add('tuto');
+    racine.addEventListener('pointerdown', () => racine.classList.remove('tuto'), { once: true });
   }
 
   finir(): void {
+    this.ctx.racine.classList.remove('tuto');
     this.main?.remove();
     this.main = null;
   }

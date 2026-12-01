@@ -105,23 +105,14 @@ try {
     await retourVers(page, `retour depuis ${e} : accueil`, surEcran, 'titre');
   }
 
-  // Carte : Madame Virgule accueille ; le retour la fait parler, puis ramène à l'accueil.
-  await tapOn(page, 'text=Commencer');
-  await until(page, 'carte des ateliers au toucher', () => !!document.querySelector('#app > .ecran.carte'), 8000);
-  await sleep(800);
-  await passerDialogues(page, 'carte');
-  await shot('2-carte');
-  await retourVers(page, 'retour depuis la carte : accueil', surEcran, 'titre');
-
-  // Premier niveau, joué en glissant le doigt sur les lettres.
+  // Premier lancement : « Commencer » ouvre tout de suite le niveau 1, sans carte ni discours.
+  // Une main fantôme montre le premier mot ; on joue en glissant le doigt sur les lettres.
   await tapOn(page, '.ecran.titre .primaire');
-  await until(page, 'carte', () => !!document.querySelector('#app > .ecran.carte'), 8000);
-  await sleep(800);
-  await passerDialogues(page, 'carte (retour)');
-  await tapOn(page, '.niveau.courant');
   if (!(await until(page, 'premier niveau au toucher', () => !!document.querySelector('#app > .ecran.jeu') && !!window.__keverbe, 20000))) throw new Error("le niveau n'a pas démarré");
   await sleep(1200);
-  await passerDialogues(page, 'premier niveau');
+  const accueilNiveau = await page.evaluate(() => ({ main: !!document.querySelector('.main-tuto'), dialogue: !!document.querySelector('.dialogue:not(.sort)') }));
+  check(accueilNiveau.main && !accueilNiveau.dialogue, `premier lancement : niveau 1 direct, main fantôme et aucun discours (${JSON.stringify(accueilNiveau)})`);
+  await shot('2-premier-niveau');
   let mots = 0;
   for (let k = 0; k < 6 && mots < 2; k++) {
     await passerDialogues(page, 'en partie');

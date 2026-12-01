@@ -48,10 +48,9 @@ test.describe('Fin de partie', () => {
     const erreurs = surveillerErreurs(page);
     await ouvrir(page);
     await page.evaluate(() => { (window as any).__app.app.sauvegarde.plumes = 100; });
+    // Premier lancement : « Commencer » ouvre le niveau 1 sans carte ni dialogue.
     await page.getByRole('button', { name: 'Commencer', exact: true }).click();
-    await page.locator('.niveau.courant').click();
-    await expect(page.locator('.dialogue')).toBeVisible();
-    for (let n = 0; n < 30 && (await page.locator('.dialogue:not(.sort)').count()); n++) await page.keyboard.press('Enter');
+    await expect(page.locator('.jeu-titre')).toContainText('Niveau 1');
     await jouerLeDernierMot(page);
     await expect(page.locator('.modale-resultat')).toContainText('Presque');
     expect((await sauvegarde(page)).lexique.motsJoues).toBe(1);

@@ -1,3 +1,4 @@
+import { niveau } from '../../core/campagne';
 import { CHAPITRES } from '../../core/chapitres';
 import { etoilesTotales, niveauCourant, serieActive } from '../../core/progression';
 import { cleDuJour } from '../../core/quotidien';
@@ -14,6 +15,9 @@ export function ecranTitre(app: App): Ecran {
   const serie = serieActive(s, cleDuJour());
   const defiFait = Boolean(s.defi.scores[cleDuJour()]);
   const nouveau = Object.keys(s.niveaux).length === 0;
+  // Tout premier lancement : on joue d'abord. La carte et l'histoire viennent après le premier niveau.
+  // Décidé au toucher : la sauvegarde a pu changer depuis l'affichage de l'accueil.
+  const premierPas = (): boolean => Object.keys(s.niveaux).length === 0 && !s.vus.includes('tuto');
 
   const flotteurs = h('div.flotteurs', { 'aria-hidden': 'true' });
   const lettres = 'AEIOURSTLNMCDPBGVQFHJXZ';
@@ -30,7 +34,7 @@ export function ecranTitre(app: App): Ecran {
       h('div.titre-virgule', { html: virgule('joie') }),
     ),
     h('nav.titre-menu', {},
-      bouton(nouveau ? 'Commencer' : 'Continuer', () => nav.carte(), 'primaire grand', 'suivant'),
+      bouton(nouveau ? 'Commencer' : 'Continuer', () => (premierPas() ? nav.jeu(niveau(1)) : nav.carte()), 'primaire grand', 'suivant'),
       h('p.titre-progres', {}, nouveau ? 'Madame Virgule t\'attend dans la casse.' : `${chapitre.nom} · Niveau ${courant} · ${pluriel(etoilesTotales(s), 'étoile')}`),
       h('div.titre-duo', {},
         bouton('Défi du jour', () => nav.defi(), `secondaire${defiFait ? '' : ' brille'}`, 'calendrier'),
