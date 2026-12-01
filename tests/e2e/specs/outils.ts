@@ -41,3 +41,27 @@ export async function sansDebordement(page: Page): Promise<void> {
   const largeur = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, vue: window.innerWidth }));
   expect(largeur.doc, 'défilement horizontal').toBeLessThanOrEqual(largeur.vue + 1);
 }
+
+/** Fait parler Madame Virgule jusqu'au bout (au doigt). */
+export async function passerVirgule(page: Page): Promise<void> {
+  await expect(page.locator('.dialogue')).toBeVisible();
+  // Toucher envoyé dans la page : un clic « forcé » parti trop tard traverserait la bulle qui s'efface.
+  while (await page.evaluate(() => {
+    const d = document.querySelector<HTMLElement>('.dialogue:not(.sort)');
+    d?.click();
+    return d !== null;
+  })) await page.waitForTimeout(20);
+}
+
+/**
+ * Premier lancement : « Commencer » ouvre tout de suite le niveau 1. Pour les parcours qui partent
+ * de la carte, on quitte ce niveau ; Madame Virgule accueille alors l'apprenti sur la carte.
+ */
+export async function versLaCarte(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Commencer', exact: true }).click();
+  await expect(page.locator('.ecran.jeu[data-mode="campagne"] svg.plateau')).toBeVisible();
+  await page.getByRole('button', { name: 'Pause', exact: true }).click();
+  await page.getByRole('button', { name: 'Retour à la carte', exact: true }).click();
+  await expect(page.locator('.ecran.carte')).toBeVisible();
+  await passerVirgule(page);
+}

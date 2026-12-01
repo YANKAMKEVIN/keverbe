@@ -24,7 +24,7 @@
 .res-score strong { font-family: var(--serif); font-size: 2.6rem; color: var(--or-clair); font-variant-numeric: tabular-nums; }
 .res-details p { margin: 6px 0; color: var(--texte-doux); display: flex; gap: 6px; justify-content: center; align-items: center; }
 .res-details b { color: var(--papier); letter-spacing: 0.05em; }
-.record { color: var(--vermillon) !important; font-weight: 700; }
+.record { color: #ff9478 !important; font-weight: 700; }
 .gain { color: var(--or-clair) !important; font-weight: 700; }
 .note { color: var(--texte-doux); font-size: 0.86rem; }
 .aide { color: var(--texte-doux); font-size: 0.92rem; }
@@ -76,3 +76,20 @@ textarea.code { width: 100%; font-family: ui-monospace, monospace; font-size: 0.
 .chargement { position: fixed; inset: 0; z-index: 80; display: grid; place-content: center; justify-items: center; gap: 14px; background: var(--fond); color: var(--texte-doux); }
 .chargement-logo { width: 260px; }
 
+
+/* Bilan en file : chaque ligne arrive 300 ms après la précédente, la prochaine récompense en dernier. */
+@keyframes file { from { opacity: 0; transform: translateY(12px) scale(0.96); } 60% { transform: translateY(-2px) scale(1.02); } }
+.resultat.file > * { animation: file 0.38s cubic-bezier(0.3, 1.4, 0.5, 1) both; animation-delay: calc(var(--rang, 0) * 0.3s); }
+.resultat.file > :nth-child(2) { --rang: 1; }
+.resultat.file > :nth-child(3) { --rang: 2; }
+.resultat.file > :nth-child(4) { --rang: 3; }
+.resultat.file > :nth-child(5) { --rang: 4; }
+.resultat.file > :nth-child(6) { --rang: 5; }
+.resultat.file > .actions, .resultat.file > .note { animation: none; }
+.res-portrait { width: 72px; height: 90px; margin: -6px auto 2px; }
+.res-portrait svg { width: 100%; height: 100%; }
+.res-exploit { margin: 4px 0 2px; color: var(--papier); font-weight: 600; }
+.res-raison { margin: 4px 0 10px; color: var(--papier); font-weight: 600; }
+.res-suite { display: flex; gap: 6px; justify-content: center; align-items: center; margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: rgba(232, 180, 76, 0.14); color: var(--or-clair); font-weight: 700; }
+.res-suite svg { width: 18px; height: 18px; flex: none; }
+@media (prefers-reduced-motion: reduce) { .resultat.file > * { animation: none; } }

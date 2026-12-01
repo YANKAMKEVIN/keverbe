@@ -1,5 +1,5 @@
 import { type Page, expect, test } from '@playwright/test';
-import { ouvrir, partieLibre, surveillerErreurs } from './outils';
+import { ouvrir, partieLibre, passerVirgule, surveillerErreurs } from './outils';
 
 /**
  * Chaque commande visible mesure au moins 44 × 44 px (doigt) et n'est pas recouverte par un autre
@@ -43,7 +43,17 @@ test('toutes les commandes font au moins 44 px et ne sont pas recouvertes, sur c
     await page.getByRole('button', { name: retour, exact: true }).click();
     await expect(titre).toBeVisible();
   };
-  await aller('Commencer', 'carte', 'Accueil');
+  // Premier lancement : le niveau 1 d'abord (main fantôme), puis la carte.
+  await page.getByRole('button', { name: 'Commencer', exact: true }).click();
+  await expect(page.locator('.main-tuto')).toBeVisible();
+  await cibles(page, 'premier niveau');
+  await page.getByRole('button', { name: 'Pause', exact: true }).click();
+  await page.getByRole('button', { name: 'Retour à la carte', exact: true }).click();
+  await passerVirgule(page);
+  await page.waitForTimeout(300);
+  await cibles(page, 'carte');
+  await page.getByRole('button', { name: 'Accueil', exact: true }).click();
+  await expect(titre).toBeVisible();
   await aller('Défi du jour', 'defi');
   await aller('Lexique', 'lexique');
   await aller('Réglages', 'reglages');

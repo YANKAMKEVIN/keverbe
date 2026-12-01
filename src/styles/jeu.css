@@ -57,7 +57,7 @@
 .zone-plateau { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; touch-action: none; }
 .plateau { width: 100%; max-height: 56dvh; touch-action: none; overflow: visible; }
 .case { fill: rgba(0, 0, 0, 0.28); stroke: rgba(255, 255, 255, 0.04); }
-.tuile { transition: transform 0.25s cubic-bezier(0.33, 1.35, 0.55, 1); cursor: pointer; }
+.tuile { transition: transform 0.25s cubic-bezier(0.33, 1.35, 0.55, 1), opacity 0.3s; cursor: pointer; }
 .tuile .interieur { transform-box: fill-box; transform-origin: center; transition: transform 0.14s ease, opacity 0.2s; }
 .tuile .ombre { fill: #9f8b62; }
 .tuile .ombre-or { fill: #8a5a12; }
@@ -132,5 +132,7 @@
 }
 .flottant.rime { color: #cdb8ff; }
 @keyframes flottant { from { opacity: 0; transform: translate(-50%, -20%) scale(0.6); } 20% { opacity: 1; transform: translate(-50%, -70%) scale(1.15); } to { opacity: 0; transform: translate(-50%, -200%) scale(1); } }
+/* Premier niveau : le mot montré par la main reste éclairé, le reste s'assombrit. */
+.jeu.tuto .tuile:not(.indice) { opacity: 0.38; }
 .main-tuto { position: fixed; left: 0; top: 0; width: 44px; z-index: 40; pointer-events: none; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5)); }
 

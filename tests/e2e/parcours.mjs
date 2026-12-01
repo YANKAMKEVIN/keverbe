@@ -134,14 +134,13 @@ try {
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
 
   console.log('Carte et premier niveau');
+  // Premier lancement : « Commencer » ouvre le niveau 1, la main montre un mot, personne ne parle.
   await page.getByRole('button', { name: 'Commencer', exact: true }).click();
-  await page.waitForSelector('.ecran.carte');
-  await pause(400);
-  await capture('02_carte');
-  await page.locator('.niveau.courant').click();
-  await page.waitForSelector('.dialogue');
+  await page.waitForSelector('.ecran.jeu[data-mode="campagne"] svg.plateau');
+  verifier((await page.locator('.dialogue').count()) === 0 && (await page.locator('.ecran.carte').count()) === 0, 'premier lancement : niveau 1 ouvert en un toucher, sans carte ni dialogue');
+  await page.waitForSelector('.main-tuto');
   await pause(600);
-  await capture('03_madame_virgule');
+  await capture('02_premier_niveau');
   await passerDialogues();
   await pause(500);
   await capture('04_tutoriel');

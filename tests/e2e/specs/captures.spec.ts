@@ -1,4 +1,5 @@
 import { type Page, expect, test } from '@playwright/test';
+import { versLaCarte } from './outils';
 
 /**
  * Captures de référence (non-régression visuelle) : polices embarquées dans le jeu,
@@ -38,7 +39,7 @@ test.describe('Captures de référence', () => {
 
   test('carte de la campagne', async ({ page }) => {
     await preparer(page);
-    await page.getByRole('button', { name: 'Commencer', exact: true }).click();
+    await versLaCarte(page);
     await expect(page.locator('.niveau.courant')).toHaveCount(1);
     await expect(page).toHaveScreenshot('carte.png', OPTIONS);
   });

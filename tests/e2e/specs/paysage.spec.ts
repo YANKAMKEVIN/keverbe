@@ -22,7 +22,7 @@ for (const [largeur, hauteur] of [[844, 390], [667, 375]] as const) {
       }
       // Madame Virgule (décor) ne vole plus le toucher destiné à « Commencer ».
       await page.getByRole('button', { name: 'Commencer', exact: true }).tap({ timeout: 5000 });
-      await expect(page.locator('.ecran.carte')).toBeVisible();
+      await expect(page.locator('.ecran.jeu[data-mode="campagne"]')).toBeVisible();
       expect(erreurs).toEqual([]);
     });
 

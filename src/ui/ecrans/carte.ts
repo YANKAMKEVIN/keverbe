@@ -3,7 +3,7 @@ import { CHAPITRES, NIVEAUX_PAR_CHAPITRE } from '../../core/chapitres';
 import { chapitreOuvert, etoilesChapitre, etoilesTotales, niveauCourant, niveauOuvert } from '../../core/progression';
 import type { App, Ecran } from '../app';
 import { ICONES, motifChapitre } from '../art';
-import { boutonRond, compteurPlumes, etoilesHtml, icone } from '../commun';
+import { boutonRond, compteurPlumes, dialogue, etoilesHtml, icone } from '../commun';
 import { h } from '../dom';
 import { nav } from '../navigation';
 
@@ -67,5 +67,12 @@ export function ecranCarte(app: App, chapitreVise?: number): Ecran {
     const el = chapitreVise !== undefined ? racine.querySelector(`#chapitre-${cible}`) : racine.querySelector('.niveau.courant') ?? racine.querySelector(`#chapitre-${cible}`);
     el?.scrollIntoView({ block: chapitreVise !== undefined ? 'start' : 'center', behavior: 'auto' });
   }, 30);
+  // Le premier niveau s'est joué sans un mot de Madame Virgule : elle accueille l'apprenti ici.
+  const accueil = CHAPITRES[0];
+  if (accueil && s.vus.includes('tuto') && !s.vus.includes('intro-0')) {
+    s.vus.push('intro-0');
+    app.sauver();
+    window.setTimeout(() => void dialogue(app, accueil.intro, 'joie'), 60);
+  }
   return { element: racine, fond: CHAPITRES[cible]?.fond ?? '#101a33' };
 }
