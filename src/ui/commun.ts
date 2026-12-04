@@ -1,5 +1,6 @@
 import type { App } from './app';
 import { ICONES, virgule } from './art';
+import { tampon } from './atelier';
 import { formatNombre, h } from './dom';
 import { pieger } from './focus';
 
@@ -42,6 +43,8 @@ export interface OptionsModale {
   titre?: string;
   classe?: string;
   fermable?: boolean;
+  /** Mention frappée au tampon rouge dans le coin de la feuille (décor). */
+  tampon?: string;
   surFermeture?: () => void;
 }
 
@@ -57,6 +60,7 @@ export function modale(contenu: HTMLElement, opts: OptionsModale = {}): () => vo
     fond.setAttribute('aria-labelledby', id);
   }
   boite.append(contenu);
+  if (opts.tampon) boite.append(tampon(opts.tampon));
   fond.append(boite);
   // Clic fantôme : une fenêtre ouverte au toucher (joker : la lettre désignée au doigt) reçoit le
   // « click » que le navigateur émet au relâcher du même doigt, qui pressait alors le bouton

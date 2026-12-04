@@ -1,22 +1,25 @@
-/* KEVERBE — direction artistique « atelier d'imprimerie au crépuscule » :
-   encre bleu nuit, papier ivoire, feuille d'or et vermillon. */
+/* KEVERBE — direction artistique « atelier d'imprimerie » : marbre noir, caractères de plomb,
+   papier d'épreuve et encre rouge du tampon. Quatre teintes : #1A1A1A, #EFE8D8, #C62828, #5B5B5B. */
 :root {
-  --fond: #101a33;
-  --encre: #0b1226;
-  --papier: #f3ead6;
-  --papier-2: #e6d6b3;
-  --or: #e8b44c;
-  --or-clair: #ffe39a;
-  --or-fonce: #9a6514;
-  --vermillon: #e4573d;
-  --texte: #f6f1e4;
-  --texte-doux: #b9b2a0;
-  --vert: #7fd69c;
-  --accent: #e8b44c;
-  --verre: rgba(255, 250, 240, 0.07);
-  --verre-bord: rgba(255, 250, 240, 0.14);
-  --ombre: 0 10px 30px rgba(0, 0, 0, 0.35);
-  --serif: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --fond: #1a1a1a;
+  --encre: #1a1a1a;
+  --marbre: #242424;
+  --filet: #3d3d3d;
+  --papier: #efe8d8;
+  --papier-2: #e1d8c2;
+  --rouge: #c62828;
+  --rouge-fonce: #8c1a1a;
+  --rouge-clair: #f29384;
+  --plomb: #5b5b5b;
+  --plomb-clair: #c9c7c0;
+  --plomb-vif: #f3f1ec;
+  --texte: #efe8d8;
+  --texte-doux: #b5afa1;
+  --vert: #86d79e;
+  --vert-encre: #1f6b3f;
+  --accent: #efe8d8;
+  --ombre: 0 12px 26px rgba(0, 0, 0, 0.5);
+  --titre: 'Playfair Display SC', 'Iowan Old Style', Georgia, serif;
   --sans: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --haut: env(safe-area-inset-top, 0px);
   --bas: env(safe-area-inset-bottom, 0px);
@@ -27,31 +30,28 @@
 html, body { margin: 0; min-height: 100%; }
 body {
   font-family: var(--sans);
+  font-variant-numeric: lining-nums;
   color: var(--texte);
   background: var(--fond);
-  background-image:
-    radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--fond) 70%, #ffffff 9%) 0%, transparent 60%),
-    radial-gradient(140% 100% at 50% 110%, rgba(0, 0, 0, 0.55), transparent 60%);
-  background-attachment: fixed;
-  transition: background-color 0.5s ease;
   overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
   user-select: none;
   -webkit-user-select: none;
 }
+/* Grain du marbre : une seule image fixe, jamais animée. */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
-  opacity: 0.09;
+  opacity: 0.07;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   z-index: 0;
 }
 #app { position: relative; z-index: 1; }
 #fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 60; }
 button { font: inherit; color: inherit; }
-h1, h2 { font-family: var(--serif); font-weight: 650; letter-spacing: -0.01em; margin: 0; }
+h1, h2 { font-family: var(--titre); font-weight: 700; letter-spacing: 0.02em; margin: 0; }
 
 .ecran {
   position: relative;
@@ -67,54 +67,27 @@ h1, h2 { font-family: var(--serif); font-weight: 650; letter-spacing: -0.01em; m
 @keyframes entree { from { opacity: 0; transform: translateY(14px); } }
 @keyframes sortie { to { opacity: 0; transform: translateY(-8px); } }
 
-/* ---------------- Icônes & boutons ---------------- */
 .icone { width: 1.2em; height: 1.2em; display: block; }
 .ic { display: inline-flex; }
 
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.5em;
-  border: 0; cursor: pointer; border-radius: 14px; padding: 0.8em 1.2em;
-  font-weight: 600; font-size: 1rem; letter-spacing: 0.01em;
-  transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
-}
-.btn:active { transform: translateY(2px) scale(0.98); }
-.btn.primaire {
-  color: #2a1a03;
-  background: linear-gradient(180deg, #ffe7a6 0%, #eab64e 55%, #c88a25 100%);
-  box-shadow: 0 4px 0 #7f5310, 0 10px 24px rgba(232, 180, 76, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-}
-.btn.primaire:active { box-shadow: 0 1px 0 #7f5310, 0 4px 12px rgba(232, 180, 76, 0.2); }
-.btn.secondaire {
-  background: var(--verre); border: 1px solid var(--verre-bord);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(6px);
-}
-.btn.lien { background: transparent; color: var(--texte-doux); padding: 0.6em 0.8em; min-height: 44px; }
-.btn.danger { background: linear-gradient(180deg, #f07a62, #c9402b); color: #fff; box-shadow: 0 4px 0 #7c1d12; }
-.btn.danger-texte { color: #f08a74; }
-.btn.grand { font-size: 1.15rem; padding: 0.95em 1.6em; width: 100%; }
-.btn.desactive { filter: grayscale(0.7) brightness(0.8); pointer-events: none; }
-.btn.brille { position: relative; overflow: hidden; }
-.btn.brille::after {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(110deg, transparent 30%, rgba(255, 227, 154, 0.35) 50%, transparent 70%);
-  animation: reflet 2.8s ease-in-out infinite;
-}
-@keyframes reflet { from { transform: translateX(-100%); } 60%, to { transform: translateX(100%); } }
+.barre-haut { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 10px; min-height: 48px; }
+.barre-haut.fixe { position: sticky; top: 0; z-index: 5; padding: calc(var(--haut) + 8px) 0 8px; margin-top: calc(-1 * var(--haut) - 10px); background: linear-gradient(var(--fond) 78%, transparent); }
+.barre-titre { text-align: center; font-family: var(--titre); font-size: 1.3rem; font-weight: 700; letter-spacing: 0.04em; }
+.total-etoiles { justify-self: center; display: inline-flex; gap: 6px; align-items: center; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
 
-.btn-rond {
-  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--verre-bord);
-  background: var(--verre); display: grid; place-items: center; cursor: pointer;
-}
-.btn-rond:active { transform: scale(0.94); }
-
-.barre-haut { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 10px; min-height: 48px; }
-.barre-haut.fixe { position: sticky; top: 0; z-index: 5; padding: calc(var(--haut) + 8px) 0 8px; margin-top: calc(-1 * var(--haut) - 10px); background: linear-gradient(var(--fond) 70%, transparent); }
-.barre-titre { text-align: center; font-family: var(--serif); font-size: 1.25rem; font-weight: 600; }
-.plumes {
-  justify-self: end; display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 12px 6px 9px; border-radius: 999px; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--verre-bord);
-  font-weight: 600; font-variant-numeric: tabular-nums; color: var(--or-clair);
-}
-.total-etoiles { justify-self: center; display: inline-flex; gap: 6px; align-items: center; font-weight: 600; color: var(--or-clair); }
-
+/* Étoiles : encre rouge sur le papier, papier clair sur le marbre. */
+.etoiles { display: inline-flex; gap: 1px; }
+.etoiles .et { color: var(--plomb); display: inline-flex; }
+.etoiles .et.pleine { color: var(--papier); }
+.etoiles.petites .icone { width: 14px; height: 14px; }
+.etoiles.grandes { gap: 8px; justify-content: center; }
+.etoiles.grandes .icone { width: 50px; height: 50px; }
+.etoiles.grandes .et:nth-child(2) .icone { width: 62px; height: 62px; margin-top: -10px; }
+.modale .etoiles .et { color: #cbc1a9; }
+.modale .etoiles .et.pleine { color: var(--rouge); }
+.etoiles.anime .et.pleine { animation: etoile-pop 0.55s cubic-bezier(0.3, 1.8, 0.5, 1) both; }
+.etoiles.anime .et:nth-child(1) { animation-delay: 0.3s !important; }
+.etoiles.anime .et:nth-child(2) { animation-delay: 0.56s !important; }
+.etoiles.anime .et:nth-child(3) { animation-delay: 0.82s !important; }
+@keyframes etoile-pop { from { transform: scale(0) rotate(-90deg); opacity: 0; } }
+@keyframes fondu { from { opacity: 0; } }

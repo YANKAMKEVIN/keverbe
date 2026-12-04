@@ -13,7 +13,7 @@ export function ecranCarte(app: App, chapitreVise?: number): Ecran {
   const liste = h('div.chapitres');
   for (const c of CHAPITRES) {
     const ouvert = chapitreOuvert(s, c.index);
-    const section = h('section', { class: `chapitre${ouvert ? '' : ' ferme'}`, id: `chapitre-${c.index}`, style: `--accent:${c.accent};--fond-ch:${c.fond}` });
+    const section = h('section', { class: `chapitre${ouvert ? '' : ' ferme'}`, id: `chapitre-${c.index}`, style: `--accent:${c.accent}` });
     const entete = h('div.chapitre-entete', {},
       h('div.chapitre-art', { html: motifChapitre(c) }),
       h('div.chapitre-titres', {},
@@ -74,5 +74,5 @@ export function ecranCarte(app: App, chapitreVise?: number): Ecran {
     app.sauver();
     window.setTimeout(() => void dialogue(app, accueil.intro, 'joie'), 60);
   }
-  return { element: racine, fond: CHAPITRES[cible]?.fond ?? '#101a33' };
+  return { element: racine };
 }

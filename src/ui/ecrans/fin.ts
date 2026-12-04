@@ -8,7 +8,7 @@ import { nav } from '../navigation';
 export function ecranFin(app: App): Ecran {
   const s = app.sauvegarde;
   window.setTimeout(() => {
-    app.fx.confettis(['#e8b44c', '#f3ead6', '#e4573d', '#7fc8a9', '#a98bf0'], 140);
+    app.fx.confettis(['#efe8d8', '#c62828', '#c9c7c0', '#5b5b5b'], 140);
     app.audio.victoire();
   }, 300);
   const racine = h('div.ecran.fin', {},
@@ -24,5 +24,5 @@ export function ecranFin(app: App): Ecran {
     h('p.fin-suite', {}, 'Le défi du jour continue chaque matin. À demain, maître !'),
     bouton("Retour à l'accueil", () => nav.titre(), 'primaire grand'),
   );
-  return { element: racine, fond: '#121212' };
+  return { element: racine };
 }

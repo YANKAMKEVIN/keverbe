@@ -67,8 +67,8 @@ export function ecranReglages(app: App): Ecran {
       h('h2.section-titre', {}, 'Crédits'),
       h('p', {}, 'KEVERBE, l\'Atelier des mots. Conception, code et illustrations vectorielles originales.'),
       h('p', {}, 'Dictionnaire : liste « an-array-of-french-words » (licence MIT), fréquences « wordfreq ». Accents retirés, comme au Scrabble.'),
-      h('p', {}, 'Polices : Fraunces et Outfit (SIL Open Font License).'),
+      h('p', {}, 'Polices : Playfair Display SC et Outfit (SIL Open Font License).'),
     ),
   );
-  return { element: racine, fond: '#14203d' };
+  return { element: racine };
 }
