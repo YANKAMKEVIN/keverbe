@@ -54,11 +54,11 @@ export async function passerVirgule(page: Page): Promise<void> {
 }
 
 /**
- * Premier lancement : « Commencer » ouvre tout de suite le niveau 1. Pour les parcours qui partent
+ * Premier lancement : « Composer » ouvre tout de suite le niveau 1. Pour les parcours qui partent
  * de la carte, on quitte ce niveau ; Madame Virgule accueille alors l'apprenti sur la carte.
  */
 export async function versLaCarte(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Commencer', exact: true }).click();
+  await page.getByRole('button', { name: 'Composer', exact: true }).click();
   await expect(page.locator('.ecran.jeu[data-mode="campagne"] svg.plateau')).toBeVisible();
   await page.getByRole('button', { name: 'Pause', exact: true }).click();
   await page.getByRole('button', { name: 'Retour à la carte', exact: true }).click();

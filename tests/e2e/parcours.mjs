@@ -127,15 +127,15 @@ try {
   await page.waitForSelector('.titre-logo');
   await pause(900);
   await capture('01_accueil');
-  verifier(await page.getByRole('button', { name: 'Commencer', exact: true }).isVisible(), 'bouton Commencer visible pour un nouveau joueur');
+  verifier(await page.getByRole('button', { name: 'Composer', exact: true }).isVisible(), 'bouton Composer visible pour un nouveau joueur');
   await page.waitForFunction(() => window.__app.app.dicos !== null);
   const tempsDico = await page.evaluate(() => window.__app.app.tempsDico);
   verifier(tempsDico < 2500, `dictionnaire prêt en ${tempsDico.toFixed(0)} ms (processeur bridé)`);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
 
   console.log('Carte et premier niveau');
-  // Premier lancement : « Commencer » ouvre le niveau 1, la main montre un mot, personne ne parle.
-  await page.getByRole('button', { name: 'Commencer', exact: true }).click();
+  // Premier lancement : « Composer » ouvre le niveau 1, la main montre un mot, personne ne parle.
+  await page.getByRole('button', { name: 'Composer', exact: true }).click();
   await page.waitForSelector('.ecran.jeu[data-mode="campagne"] svg.plateau');
   verifier((await page.locator('.dialogue').count()) === 0 && (await page.locator('.ecran.carte').count()) === 0, 'premier lancement : niveau 1 ouvert en un toucher, sans carte ni dialogue');
   await page.waitForSelector('.main-tuto');
@@ -178,7 +178,7 @@ try {
   console.log('Rechargement : la sauvegarde tient');
   await page.reload();
   await page.waitForSelector('.titre-logo');
-  verifier(await page.getByRole('button', { name: 'Continuer', exact: true }).isVisible(), 'le bouton devient « Continuer »');
+  verifier(await page.getByRole('button', { name: 'Composer', exact: true }).isVisible(), '« Composer » reste le bouton principal au retour');
   const progres = await page.locator('.titre-progres').textContent();
   verifier(progres.includes(`Niveau ${Math.min(cible + 1, 120)}`), `reprise au niveau ${Math.min(cible + 1, 120)} (${progres})`);
 
@@ -244,7 +244,7 @@ try {
     });
     await page.reload();
     await page.waitForSelector('.titre-logo');
-    await page.getByRole('button', { name: 'Continuer', exact: true }).click();
+    await page.getByRole('button', { name: 'Composer', exact: true }).click();
     await page.waitForSelector('.niveau.courant');
     await pause(300);
     await capture('13_carte_grande_presse');

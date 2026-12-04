@@ -48,8 +48,8 @@ test.describe('Fin de partie', () => {
     const erreurs = surveillerErreurs(page);
     await ouvrir(page);
     await page.evaluate(() => { (window as any).__app.app.sauvegarde.plumes = 100; });
-    // Premier lancement : « Commencer » ouvre le niveau 1 sans carte ni dialogue.
-    await page.getByRole('button', { name: 'Commencer', exact: true }).click();
+    // Premier lancement : « Composer » ouvre le niveau 1 sans carte ni dialogue.
+    await page.getByRole('button', { name: 'Composer', exact: true }).click();
     await expect(page.locator('.jeu-titre')).toContainText('Niveau 1');
     await jouerLeDernierMot(page);
     await expect(page.locator('.modale-resultat')).toContainText('Presque');
@@ -70,7 +70,7 @@ test.describe('Fin de partie', () => {
       const s = (window as any).__app.app.sauvegarde;
       for (let n = 1; n <= 14; n++) s.niveaux[`n${n}`] = { etoiles: 1, meilleur: 100 };
     });
-    await page.getByRole('button', { name: 'Commencer', exact: true }).click();
+    await page.getByRole('button', { name: 'Composer', exact: true }).click();
     await page.locator('.niveau.courant').click();
     await expect(page.locator('.jeu-titre')).toContainText('Niveau 15');
     await page.waitForFunction(() => !document.querySelector('.dialogue') && !(window as any).__keverbe.occupe());
