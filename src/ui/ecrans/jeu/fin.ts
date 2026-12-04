@@ -42,7 +42,7 @@ async function victoire(ctx: ContexteJeu): Promise<void> {
   const coupsDavance = Number.isFinite(partie.coupsRestants) ? partie.coupsRestants : 0;
   app.audio.victoire();
   hud.banniere('Atelier en ordre !', 'victoire');
-  app.fx.confettis([chapitre.accent, '#f3ead6', '#e8b44c', '#e4573d']);
+  app.fx.confettis([chapitre.accent, '#efe8d8', '#c9c7c0', '#c62828']);
   if (partie.bonusFinal > 0) {
     await attendre(700 * app.vitesse);
     hud.banniere(`Fin en beauté : +${formatNombre(partie.bonusFinal)}`, 'eloge');
@@ -79,7 +79,7 @@ async function victoire(ctx: ContexteJeu): Promise<void> {
     ),
     h('p.res-suite', {}, icone('etoile'), suite),
   );
-  const fermer = modale(corps, { titre: titreVictoire(etoiles, def.numero, partie.score), classe: 'modale-resultat', fermable: false });
+  const fermer = modale(corps, { titre: titreVictoire(etoiles, def.numero, partie.score), classe: 'modale-resultat', fermable: false, tampon: 'Bon à tirer' });
   etoilesSonores(ctx, etoiles);
   const actions = h('div.actions');
   actions.append(bouton('Carte', () => {
@@ -124,7 +124,7 @@ async function defaite(ctx: ContexteJeu): Promise<void> {
     h('p.res-raison', {}, raisonDefaite(def.objectifs, def.objectifs.map((o, k) => (o.type === 'score' ? partie.score : partie.progres[k] ?? 0)))),
     h('div.objectifs-liste', {}, ...def.objectifs.map((o, k) => h('p', { class: partie.progres[k]! >= o.cible ? 'fait' : '' }, h('span.puce-ic', { html: iconeObjectif(o.type) }), `${libelleObjectif(o)} — ${ligne(k)}`))),
   );
-  const fermer = modale(corps, { titre: 'Presque !', classe: 'modale-resultat', fermable: false });
+  const fermer = modale(corps, { titre: 'Presque !', classe: 'modale-resultat', fermable: false, tampon: 'À revoir' });
   const actions = h('div.actions');
   const peutAcheter = app.sauvegarde.plumes >= PRIX.coups;
   if (peutAcheter) {
@@ -152,7 +152,7 @@ async function defaite(ctx: ContexteJeu): Promise<void> {
 async function terminerDefi(ctx: ContexteJeu): Promise<void> {
   const { app, def, partie, etat, racine } = ctx;
   app.audio.victoire();
-  app.fx.confettis(['#e8b44c', '#f3ead6', '#e4573d']);
+  app.fx.confettis(['#efe8d8', '#c9c7c0', '#c62828']);
   // Le plateau joué est celui du jour où la partie a commencé, même si elle finit après minuit.
   const cle = cleDuDefi(def);
   const sv = etat.scoreVirgule ?? (await app.scoreVirgule(def).catch(() => 0));
@@ -177,7 +177,7 @@ async function terminerDefi(ctx: ContexteJeu): Promise<void> {
       bilan.plumes ? h('p.gain', {}, icone('plume'), `+${pluriel(bilan.plumes, 'plume')}`) : h('p.note', {}, 'Entraînement : les plumes ne comptent qu\'au premier essai.'),
     ),
   );
-  const fermer = modale(corps, { titre: 'Défi terminé', classe: 'modale-resultat', fermable: false });
+  const fermer = modale(corps, { titre: 'Défi terminé', classe: 'modale-resultat', fermable: false, tampon: 'Épreuve du jour' });
   corps.append(h('div.actions', {},
     bouton('Partager', async () => {
       try {

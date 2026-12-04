@@ -16,12 +16,12 @@ for (const [largeur, hauteur] of [[844, 390], [667, 375]] as const) {
     test('titre : tous les boutons sont visibles et touchables sans défiler', async ({ page }) => {
       const erreurs = surveillerErreurs(page);
       await ouvrir(page);
-      for (const nom of ['Commencer', 'Défi du jour', 'Partie libre', 'Lexique', 'Réglages']) {
+      for (const nom of ['Composer', 'Défi du jour', 'Partie libre', 'Lexique', 'Réglages']) {
         const b = page.getByRole('button', { name: nom, exact: true });
         expect(await b.evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight + 1), nom).toBe(true);
       }
-      // Madame Virgule (décor) ne vole plus le toucher destiné à « Commencer ».
-      await page.getByRole('button', { name: 'Commencer', exact: true }).tap({ timeout: 5000 });
+      // Madame Virgule (décor) ne vole plus le toucher destiné à « Composer ».
+      await page.getByRole('button', { name: 'Composer', exact: true }).tap({ timeout: 5000 });
       await expect(page.locator('.ecran.jeu[data-mode="campagne"]')).toBeVisible();
       expect(erreurs).toEqual([]);
     });

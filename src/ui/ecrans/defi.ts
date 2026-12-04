@@ -64,5 +64,5 @@ export function ecranDefi(app: App): Ecran {
   );
 
   const racine = h('div.ecran.defi', {}, h('header.barre-haut', {}, boutonRond('retour', 'Retour', () => nav.titre()), h('span.barre-titre', {}, 'Défi du jour'), h('span')), carte);
-  return { element: racine, fond: '#1a1438' };
+  return { element: racine };
 }

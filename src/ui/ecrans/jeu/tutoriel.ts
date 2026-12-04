@@ -2,7 +2,7 @@ import { choisirCoup } from '../../../core/bot';
 import { attendre, h } from '../../dom';
 import type { ContexteJeu } from './contexte';
 
-const MAIN = '<svg viewBox="0 0 40 48"><path d="M14 4a4 4 0 018 0v16l9 2c3 .7 5 3.5 4.5 6.5L33 42H14L6 30a3.6 3.6 0 015.5-4.5L14 28z" fill="#f3ead6" stroke="#14203d" stroke-width="2.2" stroke-linejoin="round"/></svg>';
+const MAIN = '<svg viewBox="0 0 40 48"><path d="M14 4a4 4 0 018 0v16l9 2c3 .7 5 3.5 4.5 6.5L33 42H14L6 30a3.6 3.6 0 015.5-4.5L14 28z" fill="#efe8d8" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round"/></svg>';
 
 /** Main animée qui montre un premier mot (premier niveau). */
 export class Tutoriel {

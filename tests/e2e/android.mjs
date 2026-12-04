@@ -85,9 +85,9 @@ try {
   await until(page, 'le jeu démarre', () => !!document.querySelector('#app > .ecran.titre .titre-logo') && !!window.__app?.app, 60000);
   check(true, `appli ouverte et accueil affiché en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   // Charge les polices depuis les fichiers de l'appli (elles ne sont lues qu'à leur premier usage).
-  await page.evaluate(() => Promise.all(['700 20px Fraunces', '500 20px Outfit'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready)).catch(() => {});
+  await page.evaluate(() => Promise.all(['700 20px "Playfair Display SC"', '500 20px Outfit'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready)).catch(() => {});
   check(
-    await page.evaluate(() => ['Fraunces', 'Outfit'].every((n) => [...document.fonts].some((f) => f.family.replace(/"/g, '') === n && f.status === 'loaded'))),
+    await page.evaluate(() => ['Playfair Display SC', 'Outfit'].every((n) => [...document.fonts].some((f) => f.family.replace(/"/g, '') === n && f.status === 'loaded'))),
     'polices embarquées chargées (hors ligne)',
   );
   check(await page.evaluate(() => window.Capacitor?.isNativePlatform() && document.documentElement.classList.contains('natif')), 'pont natif Capacitor actif');
@@ -105,7 +105,7 @@ try {
     await retourVers(page, `retour depuis ${e} : accueil`, surEcran, 'titre');
   }
 
-  // Premier lancement : « Commencer » ouvre tout de suite le niveau 1, sans carte ni discours.
+  // Premier lancement : « Composer » ouvre tout de suite le niveau 1, sans carte ni discours.
   // Une main fantôme montre le premier mot ; on joue en glissant le doigt sur les lettres.
   await tapOn(page, '.ecran.titre .primaire');
   if (!(await until(page, 'premier niveau au toucher', () => !!document.querySelector('#app > .ecran.jeu') && !!window.__keverbe, 20000))) throw new Error("le niveau n'a pas démarré");
@@ -164,10 +164,9 @@ try {
   if (!check(await page.waitForFunction(() => !!document.querySelector('.dialogue:not(.sort)'), null, { timeout: 5000 }).then(() => true, () => false), 'première arrivée sur la carte : Madame Virgule accueille l’apprenti')) await diag('accueil sur la carte');
   await passerDialogues(page, 'carte (accueil de Madame Virgule)');
   await retourVers(page, 'retour depuis la carte : accueil', surEcran, 'titre');
-  // Le niveau n'est pas fini (« Continuer » n'apparaît qu'après un premier niveau gagné) : on
-  // vérifie que la sauvegarde est toujours là et que l'accueil propose de reprendre.
+  // On vérifie que la sauvegarde est toujours là et que l'accueil propose de composer.
   const accueil = await page.evaluate(() => ({ bouton: document.querySelector('.ecran.titre .primaire')?.textContent?.trim() ?? '', sauve: (localStorage.getItem('keverbe.sauvegarde') || '').length > 20 }));
-  check(accueil.sauve && /Commencer|Continuer/.test(accueil.bouton), `sauvegarde gardée et accueil prêt (bouton « ${accueil.bouton} »)`);
+  check(accueil.sauve && /^Composer$/.test(accueil.bouton), `sauvegarde gardée et accueil prêt (bouton « ${accueil.bouton} »)`);
   await sleep(800);
   await back();
   await sleep(2500);

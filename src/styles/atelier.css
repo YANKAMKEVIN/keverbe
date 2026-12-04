@@ -1,0 +1,98 @@
+/* ---------------- Matières de l'atelier ----------------
+   Tout ce que l'interface a de « fabriqué » vit ici : le papier d'épreuve, le plomb des
+   caractères, le tampon à l'encre rouge, et les boutons qui en sont faits. */
+
+/* Papier d'épreuve : feuille aux coins droits, fibres fines, traits de coupe aux angles. */
+.modale, .titre-epreuve, .dialogue-corps, .defi-duel, .defi-resultat, .stats, .puce, .coups, .bonus, .toast, .alerte-sauvegarde, .plumes, .btn.secondaire {
+  color: var(--encre);
+  background-color: var(--papier);
+  background-image: repeating-linear-gradient(0deg, rgba(26, 26, 26, 0.022) 0 1px, transparent 1px 3px);
+  border-radius: 2px;
+}
+.modale::before, .titre-epreuve::before, .dialogue-corps::before {
+  content: ''; position: absolute; inset: 7px; pointer-events: none; --t: rgba(26, 26, 26, 0.55);
+  background:
+    linear-gradient(var(--t), var(--t)) 0 0 / 10px 1px, linear-gradient(var(--t), var(--t)) 0 0 / 1px 10px,
+    linear-gradient(var(--t), var(--t)) 100% 0 / 10px 1px, linear-gradient(var(--t), var(--t)) 100% 0 / 1px 10px,
+    linear-gradient(var(--t), var(--t)) 0 100% / 10px 1px, linear-gradient(var(--t), var(--t)) 0 100% / 1px 10px,
+    linear-gradient(var(--t), var(--t)) 100% 100% / 10px 1px, linear-gradient(var(--t), var(--t)) 100% 100% / 1px 10px;
+  background-repeat: no-repeat;
+}
+
+/* Plomb : face claire polie, flanc sombre dessous (le corps du caractère). */
+.btn-rond, .logo-bloc, .niveau-hex, .nuage span, .choix-lettre, .interrupteur::after {
+  color: var(--encre);
+  background: linear-gradient(180deg, var(--plomb-vif), var(--plomb-clair) 62%, #aeaca5);
+}
+
+/* Tampon : cadre double à l'encre rouge, posé de travers, un peu bu par le papier. */
+.tampon {
+  position: absolute; z-index: 1; pointer-events: none; padding: 3px 9px 2px; border: 2px solid currentColor; outline: 1px solid currentColor; outline-offset: 2px;
+  font-family: var(--titre); font-weight: 900; font-size: 0.82rem; letter-spacing: 0.14em; line-height: 1.2; white-space: nowrap;
+  color: var(--rouge); opacity: 0.86; transform: rotate(-9deg);
+}
+.modale > .tampon { top: 64px; right: 8px; animation: tamponne 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) 0.25s both; }
+@keyframes tamponne { from { opacity: 0; transform: rotate(-9deg) scale(1.9); } }
+
+/* ---------------- Boutons ---------------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: 48px;
+  border: 0; cursor: pointer; border-radius: 2px; padding: 0.7em 1.1em;
+  font-weight: 600; font-size: 1rem; letter-spacing: 0.01em;
+  transition: transform 0.1s ease;
+}
+.btn:active { transform: translateY(3px); }
+/* Principal : une ligne-bloc de plomb encrée en rouge, prête à passer sous presse. */
+.btn.primaire, .btn.danger {
+  color: var(--papier); background: linear-gradient(180deg, #d33a35, var(--rouge) 60%);
+  font-family: var(--titre); font-weight: 700; font-size: 1.12rem; letter-spacing: 0.08em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 0 var(--rouge-fonce), 0 9px 14px rgba(0, 0, 0, 0.35);
+}
+.btn.primaire:active, .btn.danger:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 1px 0 var(--rouge-fonce); }
+/* Secondaire : l'étiquette de papier glissée sur un tiroir de la casse (double filet). */
+.btn.secondaire {
+  background-color: var(--papier-2);
+  box-shadow: inset 0 0 0 1.5px var(--encre), inset 0 0 0 4px var(--papier-2), inset 0 0 0 5px rgba(26, 26, 26, 0.45), 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+.btn.lien { background: none; padding: 0.6em 0.8em; font-weight: 500; text-decoration: underline; text-decoration-color: var(--rouge); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.btn.danger-texte { color: var(--rouge-clair); }
+.btn.grand { font-size: 1.25rem; padding: 0.8em 1.4em; width: 100%; min-height: 56px; }
+.btn.desactive { filter: grayscale(1); opacity: 0.6; pointer-events: none; }
+
+/* Composteur : le verbe du jeu, composé lettre à lettre en caractères de plomb encrés. */
+.btn.composteur {
+  width: 100%; min-height: 62px; padding: 5px 7px 9px 12px; gap: 3px; background: none; border-radius: 0;
+  border-left: 5px solid var(--plomb); border-bottom: 5px solid var(--plomb);
+  box-shadow: inset 5px 0 0 -3px #8a8a8a, inset 0 -5px 0 -3px #8a8a8a, 0 8px 12px -6px rgba(0, 0, 0, 0.6);
+}
+.btn.composteur:active { box-shadow: inset 5px 0 0 -3px #8a8a8a, inset 0 -5px 0 -3px #8a8a8a; }
+.btn.composteur .car {
+  flex: 1 1 0; max-width: 60px; height: 46px; display: grid; place-items: center; border-radius: 2px;
+  font-size: 1.7rem; font-weight: 900; line-height: 1; letter-spacing: 0; text-transform: uppercase;
+  background: linear-gradient(180deg, #d9423c, var(--rouge) 55%, #a81f1f); color: var(--papier);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -4px 0 var(--rouge-fonce);
+}
+
+/* Petite touche carrée (pause, retour) : un cadratin de plomb. */
+.btn-rond {
+  width: 48px; height: 48px; border-radius: 3px; border: 0; display: grid; place-items: center; cursor: pointer;
+  box-shadow: inset 0 1px 0 #fff, 0 3px 0 var(--plomb), 0 6px 8px rgba(0, 0, 0, 0.4);
+}
+.btn-rond:active { transform: translateY(3px); box-shadow: inset 0 1px 0 #fff; }
+
+/* Compteur de plumes : un bon détachable, talon en pointillés. */
+.plumes {
+  justify-self: end; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+  font-weight: 700; font-variant-numeric: lining-nums tabular-nums; padding-left: 14px;
+  background-image: radial-gradient(circle at 0 50%, var(--fond) 4.5px, transparent 5px); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* Casse : les cassetins vus de dessus, quelques caractères au fond (décor). */
+.casse {
+  position: absolute; inset: calc(var(--haut) + 64px) 0 auto; display: grid; grid-template-columns: repeat(7, 1fr); pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 30%, transparent 94%); mask-image: linear-gradient(#000 30%, transparent 94%);
+}
+.casse i {
+  aspect-ratio: 1.12; display: grid; place-items: center; box-shadow: inset 0 0 0 1px #2e2e2e, inset 0 5px 6px -3px #000;
+  font: 700 1.25rem var(--titre); color: #3c3c3c;
+}

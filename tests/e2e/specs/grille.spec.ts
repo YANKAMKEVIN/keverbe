@@ -19,8 +19,8 @@ const contraste = (a: number[], b: number[]): number => {
   return (x + 0.05) / (y + 0.05);
 };
 const rvb = (css: string): number[] => (css.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
-/** Fond le plus clair de la fenêtre de bilan (haut du dégradé) : le pire cas pour un texte clair. */
-const FOND_MODALE = [0x1d, 0x2a, 0x4d];
+/** Papier d'épreuve de la fenêtre de bilan (#EFE8D8), fibres comprises : le texte y est à l'encre. */
+const FOND_MODALE = [0xea, 0xe3, 0xd3];
 
 async function jouerUnMot(page: Page): Promise<void> {
   await page.waitForFunction(() => !(window as any).__keverbe.occupe());
@@ -43,7 +43,7 @@ test('premier lancement : un seul écran avant de jouer, premier geste en moins 
   const erreurs = surveillerErreurs(page);
   const t0 = Date.now();
   await page.goto('/?robot');
-  const commencer = page.getByRole('button', { name: 'Commencer', exact: true });
+  const commencer = page.getByRole('button', { name: 'Composer', exact: true });
   await expect(commencer).toBeVisible();
   // Bouton principal : large, haut, et dans la zone du pouce (72 à 79 % de la hauteur).
   const b = (await commencer.boundingBox())!;
@@ -74,7 +74,7 @@ test('victoire : titre varié, exploit nommé, bilan en file et prochaine récom
   const erreurs = surveillerErreurs(page);
   await page.goto('/?robot');
   await page.waitForFunction(() => (window as any).__app?.app.dicos !== null);
-  await page.getByRole('button', { name: 'Commencer', exact: true }).click();
+  await page.getByRole('button', { name: 'Composer', exact: true }).click();
   await expect(page.locator('.ecran.jeu[data-mode="campagne"] svg.plateau')).toBeVisible();
   for (let k = 0; k < 40 && !(await page.evaluate(() => (window as any).__keverbe.fini())); k++) await jouerUnMot(page);
   const bilan = page.locator('.modale-resultat');
@@ -101,7 +101,7 @@ test('défaite : courte, elle dit ce qui manquait et se relance en un toucher', 
   const erreurs = surveillerErreurs(page);
   await page.goto('/?robot');
   await page.waitForFunction(() => (window as any).__app?.app.dicos !== null);
-  await page.getByRole('button', { name: 'Commencer', exact: true }).click();
+  await page.getByRole('button', { name: 'Composer', exact: true }).click();
   await expect(page.locator('.ecran.jeu[data-mode="campagne"] svg.plateau')).toBeVisible();
   await page.evaluate(() => {
     const p = (window as any).__keverbe.partie;

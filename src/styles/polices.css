@@ -1,6 +1,9 @@
-/* Polices embarquées (Fraunces et Outfit, SIL Open Font License) : sous-ensemble latin, axes
-   variables complets, copiés de Google Fonts. Le jeu n'appelle plus aucun serveur de polices :
-   il marche hors ligne, dans l'appli Android comme dans le navigateur. */
-@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400 800; font-display: swap; src: url('../assets/polices/fraunces.woff2') format('woff2'); }
-@font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 400 700; font-display: swap; src: url('../assets/polices/fraunces-italique.woff2') format('woff2'); }
+/* Polices embarquées (SIL Open Font License, textes de licence dans src/assets/polices/) :
+   Playfair Display SC pour les titres et les caractères de plomb, Outfit pour le texte courant.
+   Sous-ensemble latin copié de Google Fonts. Le jeu n'appelle aucun serveur de polices :
+   il marche hors ligne, dans l'appli comme dans le navigateur. */
+@font-face { font-family: 'Playfair Display SC'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/polices/playfair-display-sc-400.woff2') format('woff2'); }
+@font-face { font-family: 'Playfair Display SC'; font-style: italic; font-weight: 400; font-display: swap; src: url('../assets/polices/playfair-display-sc-400-italique.woff2') format('woff2'); }
+@font-face { font-family: 'Playfair Display SC'; font-style: normal; font-weight: 700; font-display: swap; src: url('../assets/polices/playfair-display-sc-700.woff2') format('woff2'); }
+@font-face { font-family: 'Playfair Display SC'; font-style: normal; font-weight: 900; font-display: swap; src: url('../assets/polices/playfair-display-sc-900.woff2') format('woff2'); }
 @font-face { font-family: 'Outfit'; font-style: normal; font-weight: 300 700; font-display: swap; src: url('../assets/polices/outfit.woff2') format('woff2'); }

@@ -1,70 +1,75 @@
 /* ---------------- Défi du jour ---------------- */
 .carte-defi { display: flex; flex-direction: column; gap: 14px; padding: 10px 0 0; }
-.defi-date { display: inline-flex; gap: 8px; align-items: center; color: var(--accent); text-transform: capitalize; font-weight: 600; }
-.carte-defi h1 { font-size: 2.2rem; }
+.defi-date { display: inline-flex; gap: 8px; align-items: center; text-transform: capitalize; font-weight: 600; }
+.carte-defi h1 { font-size: 2.1rem; font-weight: 900; line-height: 1.1; padding-bottom: 10px; border-bottom: 3px double var(--rouge); }
 .defi-regle { color: var(--texte-doux); margin: 0; }
-.defi-duel { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 20px; background: var(--verre); border: 1px solid var(--verre-bord); }
+.defi-duel, .defi-resultat { display: flex; align-items: center; gap: 14px; padding: 14px; box-shadow: var(--ombre); }
+.defi-duel { transform: rotate(-1deg); }
 .duel-virgule { width: 74px; flex-shrink: 0; }
 .duel-texte { display: flex; flex-direction: column; }
-.duel-texte small { color: var(--texte-doux); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.7rem; }
-.duel-texte strong { font-family: var(--serif); font-size: 2rem; color: var(--or-clair); }
-.duel-texte span { color: var(--texte-doux); font-size: 0.88rem; }
-.defi-resultat { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 18px; background: rgba(232, 180, 76, 0.1); border: 1px solid rgba(232, 180, 76, 0.4); }
-.defi-resultat .medaille { width: 46px; color: #6b7385; }
-.defi-resultat small { color: var(--texte-doux); display: block; }
-.defi-resultat strong { font-family: var(--serif); font-size: 1.6rem; }
-.defi-serie { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 18px; background: var(--verre); }
+.duel-texte small { color: var(--plomb); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.75rem; }
+.duel-texte strong { font-family: var(--titre); font-weight: 900; font-size: 2rem; line-height: 1.15; }
+.duel-texte span { color: var(--plomb); font-size: 0.88rem; }
+.defi-resultat .medaille { width: 46px; color: #9a958a; }
+.defi-resultat small { color: var(--plomb); display: block; }
+.defi-resultat strong { font-family: var(--titre); font-weight: 900; font-size: 1.6rem; }
+.defi-serie { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 8px; padding: 12px 2px; border-block: 1px solid var(--filet); }
 .defi-serie .flamme .icone { width: 26px; height: 26px; }
-.defi-serie strong { font-family: var(--serif); font-size: 1.6rem; }
+.defi-serie strong { font-family: var(--titre); font-weight: 900; font-size: 1.6rem; }
 .defi-serie > span:nth-child(3) { color: var(--texte-doux); }
+/* Sept jours, sept cassetins : vide, joué (plomb) ou médaillé. */
 .histo { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 4px; }
-.histo-jour { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.72rem; color: var(--texte-doux); text-transform: uppercase; }
-.histo-jour i { width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); }
-.histo-jour.joue i { background: #6b7385; }
-.histo-jour.or i { background: var(--or); box-shadow: 0 0 8px var(--or); }
-.histo-jour.argent i { background: #d5dbe8; }
-.histo-jour.bronze i { background: #d98b4f; }
-.defi-prochain { text-align: center; color: var(--texte-doux); font-size: 0.85rem; margin: 0; }
+.histo-jour { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.75rem; color: var(--texte-doux); text-transform: uppercase; }
+.histo-jour i { width: 24px; height: 24px; border-radius: 2px; background: #101010; box-shadow: inset 0 0 0 1px var(--filet); }
+.histo-jour.joue i { background: var(--plomb-clair); }
+.histo-jour.or i { background: #e0ad3a; }
+.histo-jour.argent i { background: var(--plomb-vif); }
+.histo-jour.bronze i { background: #c98250; }
+.defi-prochain { color: var(--texte-doux); font-size: 0.85rem; margin: 0; }
 
 /* ---------------- Lexique & réglages ---------------- */
-.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
-.stat { padding: 12px 14px; border-radius: 16px; background: var(--verre); border: 1px solid var(--verre-bord); display: flex; flex-direction: column; min-width: 0; }
-.stat small { color: var(--texte-doux); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; }
-.stat strong { font-family: var(--serif); font-size: 1.35rem; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.03em; }
-.stat span { color: var(--texte-doux); font-size: 0.8rem; }
-.section-titre { font-size: 1.2rem; margin: 22px 0 10px; color: var(--or-clair); }
-.succes { display: grid; grid-template-columns: 1fr; gap: 8px; }
-.succes-carte { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--verre); opacity: 0.5; }
-.succes-carte.obtenu { opacity: 1; border: 1px solid rgba(232, 180, 76, 0.4); }
-.succes-ic { width: 34px; color: #6b7385; flex-shrink: 0; }
+/* Statistiques : un registre, cases séparées par des filets. */
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 8px; background-color: var(--plomb); background-image: none; border: 1px solid var(--plomb); box-shadow: var(--ombre); }
+.stat { padding: 10px 12px; background: var(--papier); display: flex; flex-direction: column; min-width: 0; }
+.stat small { color: var(--plomb); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; }
+.stat strong { font-family: var(--titre); font-weight: 900; font-size: 1.3rem; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.03em; text-transform: uppercase; }
+.stat span { color: var(--plomb); font-size: 0.8rem; }
+.section-titre { font-size: 1.25rem; margin: 24px 0 10px; padding-bottom: 6px; border-bottom: 3px double var(--rouge); }
+.succes { display: grid; grid-template-columns: 1fr; }
+.succes-carte { display: flex; gap: 12px; align-items: center; padding: 10px 2px; border-bottom: 1px dotted var(--plomb); color: #9a958a; }
+.succes-carte.obtenu { color: var(--texte); }
+.succes-ic { width: 34px; flex-shrink: 0; }
 .succes-ic .icone { width: 34px; height: 34px; }
-.succes-carte.obtenu .succes-ic { color: var(--or); }
+.succes-carte.obtenu .succes-ic { color: var(--rouge-clair); }
 .succes-carte strong { display: block; }
-.succes-carte small { color: var(--texte-doux); }
+.succes-carte.obtenu small { color: var(--texte-doux); }
+/* Derniers mots : des lignes-blocs de plomb. */
 .nuage { display: flex; flex-wrap: wrap; gap: 6px; }
-.nuage span { padding: 5px 10px; border-radius: 8px; background: rgba(243, 234, 214, 0.9); color: #14203d; font-family: var(--serif); font-weight: 650; font-size: 0.9rem; letter-spacing: 0.04em; }
+.nuage span { padding: 4px 9px 6px; border-radius: 2px; font-family: var(--titre); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.05em; text-transform: uppercase; box-shadow: inset 0 -3px 0 #8d8b84; }
 .vide { color: var(--texte-doux); }
 .groupe { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
-.reglage { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; border-radius: 16px; background: var(--verre); border: 1px solid var(--verre-bord); cursor: pointer; position: relative; }
+.reglage { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 2px; border-bottom: 1px dotted var(--plomb); cursor: pointer; position: relative; }
+.groupe .reglage { margin-top: -10px; }
 .reglage strong { display: block; }
-.reglage small { color: var(--texte-doux); }
+.reglage small { color: var(--texte-doux); font-size: 0.82rem; }
 .reglage input { position: absolute; opacity: 0; pointer-events: none; }
-.interrupteur { width: 50px; height: 30px; border-radius: 99px; background: rgba(255, 255, 255, 0.15); position: relative; flex-shrink: 0; transition: background 0.2s; }
-.interrupteur::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform 0.2s cubic-bezier(0.3, 1.5, 0.5, 1); }
-.reglage input:checked + .interrupteur { background: var(--or); }
-.reglage input:checked + .interrupteur::after { transform: translateX(20px); }
-.reglage input:focus-visible + .interrupteur { outline: 2px solid var(--or-clair); outline-offset: 2px; }
+/* Interrupteur : un caractère de plomb qui coulisse dans son cassetin ; en marche, il est encré. */
+.interrupteur { width: 54px; height: 30px; border-radius: 2px; background: #101010; box-shadow: inset 0 0 0 1px var(--plomb); position: relative; flex-shrink: 0; transition: background 0.2s; }
+.interrupteur::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 2px; transition: transform 0.2s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.reglage input:checked + .interrupteur { background: var(--rouge); box-shadow: inset 0 0 0 1px var(--rouge-clair); }
+.reglage input:checked + .interrupteur::after { transform: translateX(24px); }
+.reglage input:focus-visible + .interrupteur { outline: 2px solid var(--papier); outline-offset: 3px; }
+.reglages .aide { color: var(--texte-doux); margin: 0; }
 .credits p { color: var(--texte-doux); font-size: 0.88rem; margin: 0; }
 
 /* ---------------- Fin ---------------- */
-.fin { align-items: center; text-align: center; justify-content: center; gap: 14px; }
-.fin-presse { width: min(90%, 360px); }
-.fin h1 { font-size: 2.2rem; color: var(--or-clair); }
-.fin-virgule { width: 120px; animation: flotte 3s ease-in-out infinite; }
-.fin-texte { color: var(--texte-doux); max-width: 34ch; line-height: 1.5; }
-.fin-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
-.fin-stats div { background: var(--verre); border-radius: 14px; padding: 10px 6px; display: flex; flex-direction: column; min-width: 0; }
-.fin-stats strong { font-family: var(--serif); font-size: 1.2rem; overflow: hidden; text-overflow: ellipsis; }
+.fin { align-items: center; text-align: center; justify-content: center; gap: 16px; }
+.fin-presse { width: min(92%, 360px); }
+.fin h1 { font-size: 2rem; font-weight: 900; }
+.fin-virgule { width: 110px; padding: 10px 14px 4px; background: var(--papier); box-shadow: var(--ombre); transform: rotate(3deg); }
+.fin-texte { color: var(--texte-doux); max-width: 34ch; line-height: 1.5; margin: 0; }
+.fin-stats { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; border-block: 1px solid var(--filet); }
+.fin-stats div { padding: 10px 6px; display: flex; flex-direction: column; min-width: 0; }
+.fin-stats strong { font-family: var(--titre); font-weight: 900; font-size: 1.2rem; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; }
 .fin-stats small { color: var(--texte-doux); font-size: 0.75rem; }
-.fin-suite { color: var(--texte-doux); }
-
+.fin-suite { color: var(--texte-doux); margin: 0; }

@@ -1,6 +1,7 @@
 /* Feuilles de style de KEVERBE, dans l'ordre d'application (Vite les fusionne au build). */
 @import './styles/polices.css';
 @import './styles/base.css';
+@import './styles/atelier.css';
 @import './styles/titre-carte.css';
 @import './styles/jeu.css';
 @import './styles/modales.css';

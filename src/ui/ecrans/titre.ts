@@ -4,6 +4,7 @@ import { etoilesTotales, niveauCourant, serieActive } from '../../core/progressi
 import { cleDuJour } from '../../core/quotidien';
 import type { App, Ecran } from '../app';
 import { ICONES, logo, virgule } from '../art';
+import { VERBE, boutonCompose, casse, tampon } from '../atelier';
 import { bouton, compteurPlumes, icone } from '../commun';
 import { h, pluriel } from '../dom';
 import { nav } from '../navigation';
@@ -19,22 +20,23 @@ export function ecranTitre(app: App): Ecran {
   // Décidé au toucher : la sauvegarde a pu changer depuis l'affichage de l'accueil.
   const premierPas = (): boolean => Object.keys(s.niveaux).length === 0 && !s.vus.includes('tuto');
 
-  const flotteurs = h('div.flotteurs', { 'aria-hidden': 'true' });
-  const lettres = 'AEIOURSTLNMCDPBGVQFHJXZ';
-  for (let k = 0; k < 14; k++) {
-    flotteurs.append(h('span.flotteur', { style: `--x:${(k * 37) % 100}%;--d:${8 + (k % 5) * 2.5}s;--r:${(k * 47) % 360}deg;--t:${(k % 4) * 0.25 + 0.7}` }, lettres[(k * 7) % lettres.length]!));
-  }
-
+  // L'accueil est un coin d'atelier : la casse au fond, le nom du jeu composé en plomb dans un
+  // composteur, et l'épreuve qu'on vient d'en tirer, visée par Madame Virgule.
   const racine = h('div.ecran.titre', {},
-    flotteurs,
+    casse(),
     h('header.barre-haut', {}, h('span'), h('span'), compteurPlumes(app)),
     h('div.titre-centre', {},
       h('div.titre-logo', { html: logo() }),
-      h('p.titre-sous', {}, "l'Atelier des mots"),
-      h('div.titre-virgule', { html: virgule('joie') }),
+      h('div.titre-epreuve', {},
+        h('span.epreuve-ref', {}, `Épreuve n° ${courant}`),
+        h('p.titre-sous', {}, "l'Atelier des mots"),
+        h('p.epreuve-note', {}, 'Composé à la main, mot après mot.'),
+        h('div.titre-virgule', { html: virgule('joie') }),
+        tampon(nouveau ? 'À composer' : 'Bon à tirer'),
+      ),
     ),
     h('nav.titre-menu', {},
-      bouton(nouveau ? 'Commencer' : 'Continuer', () => (premierPas() ? nav.jeu(niveau(1)) : nav.carte()), 'primaire grand', 'suivant'),
+      boutonCompose(VERBE, () => (premierPas() ? nav.jeu(niveau(1)) : nav.carte())),
       h('p.titre-progres', {}, nouveau ? 'Madame Virgule t\'attend dans la casse.' : `${chapitre.nom} · Niveau ${courant} · ${pluriel(etoilesTotales(s), 'étoile')}`),
       h('div.titre-duo', {},
         bouton('Défi du jour', () => nav.defi(), `secondaire${defiFait ? '' : ' brille'}`, 'calendrier'),
@@ -56,5 +58,5 @@ export function ecranTitre(app: App): Ecran {
     racine.append(h('div.alerte-sauvegarde', {}, icone('medaille'), msg));
     app.diagnostic = 'ok';
   }
-  return { element: racine, fond: '#101a33' };
+  return { element: racine };
 }
