@@ -3,7 +3,9 @@ import { versLaCarte } from './outils';
 
 /**
  * Captures de référence (non-régression visuelle) : polices embarquées dans le jeu,
- * date et hasard fixés, animations coupées. Mettre à jour après un changement voulu :
+ * date et hasard fixés, animations coupées, contours des lettres non ajustés
+ * (--font-render-hinting=none dans playwright.config.ts, pour un rendu identique partout).
+ * Mettre à jour après un changement voulu :
  *   npx playwright test captures --update-snapshots
  * Les références sont dans tests/e2e/specs/__captures__/. Polices Playfair Display SC et Outfit (OFL),
  * sous-ensemble latin copié de Google Fonts dans src/assets/polices/.
