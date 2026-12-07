@@ -5,6 +5,20 @@ grille d'hexagones pour former des mots ; les lettres utilisées disparaissent, 
 de nouvelles arrivent. Madame Virgule, gardienne de l'atelier d'imprimerie Keverbe, t'accompagne
 pour remettre en marche les huit ateliers dévastés par une tempête d'encre.
 
+## Identité : l'atelier d'imprimerie
+
+L'interface est faite de ce dont le jeu parle. Palette : noir d'encre `#1A1A1A`, papier `#EFE8D8`, rouge du tampon `#C62828`, plomb `#5B5B5B`.
+
+| Choix | Dans Keverbe |
+|---|---|
+| Matière | caractères de plomb sur le marbre noir, épreuves de papier aux traits de coupe |
+| Lettrage | Playfair Display SC (titres, lettres du plateau), Outfit pour le texte courant |
+| Bouton | le verbe composé lettre à lettre en plomb encré dans un composteur ; étiquettes de casse en papier pour le reste |
+| Verbe | « Composer » |
+| Mouvement | au repos, les caractères du titre se soulèvent l'un après l'autre |
+
+Les fenêtres et les bilans sont des épreuves tamponnées (« Bon à tirer », « À revoir »), les objectifs un bon de commande avec son talon, le score se lit sur un typomètre, le mot se compose dans un composteur. Tout est dessiné en CSS et SVG (`src/styles/atelier.css`, `src/ui/atelier.ts`), sans image.
+
 ## Jouer
 
 ```bash
@@ -16,7 +30,7 @@ npm run perf       # démarrage mesuré sur téléphone émulé, processeur rale
 npm run courbe     # rapport de courbe de difficulté : docs/courbe-difficulte.md
 ```
 
-Au premier lancement, « Commencer » ouvre tout de suite le niveau 1 : une main montre le premier mot, le reste du plateau s'assombrit. Madame Virgule se présente ensuite, sur la carte.
+Au premier lancement, « Composer » ouvre tout de suite le niveau 1 : une main montre le premier mot, le reste du plateau s'assombrit. Madame Virgule se présente ensuite, sur la carte.
 
 Glisse le doigt sur les lettres (ou touche-les une à une, puis touche la dernière pour valider).
 Sur ordinateur, on peut aussi taper le mot au clavier puis Entrée.
@@ -71,13 +85,13 @@ open ios/App/App.xcodeproj
 | Exigence | Mise en œuvre |
 |---|---|
 | Code typé et modulaire | TypeScript strict (`noUncheckedIndexedAccess`), moteur pur dans `src/core/` (aucun DOM), interface dans `src/ui/` |
-| Tests nombreux | `npm run unit` : 192 tests Vitest (mots du bilan : 8 titres de victoire, exploit nommé, raison précise d'une défaite ; son préparé avant le premier geste avec un faux Web Audio, musique qui attend le retour de l'appli passée derrière ; défi joué à cheval sur minuit ; pluriels affichés ; dictionnaire transmis par le Web Worker identique sur les 182 000 formes, repli sur le fil principal dans 5 scénarios de panne ; gestes du plateau : glisser, retour arrière, relâcher hors du plateau, deuxième doigt, annulation ; analyse de la courbe de difficulté ; dictionnaire et forme des entrées, saisie accentuée et ligatures œ/æ, grilles — chaque plateau de départ offre au moins 8 mots sur les 120 niveaux, 365 défis et 40 parties libres —, plateau, sélection au doigt, solveur, score, partie, campagne, progression, calendrier du défi, partage, sauvegarde : versions, migrations, 10 formes de corruption, quota plein ; garde-fou d'architecture : aucun fichier source > 400 lignes, moteur sans DOM) |
-| Parcours complet automatisé | `tests/unit/parcours.test.ts` : un robot au vocabulaire courant joue les 120 niveaux avec déblocages et sauvegarde/rechargement à chaque niveau. `npm run e2e:pw` : 48 tests Playwright au format téléphone et ordinateur (grille « top 10 mobile » : premier geste en moins de 10 s et un seul écran avant de jouer, bouton principal dans la zone du pouce, main fantôme sur plateau assombri, bilan en file avec la prochaine récompense en dernier, défaite expliquée, contrastes d'au moins 4,5:1 ; fumée, jeu au clavier seul — Madame Virgule, mots, joker, fenêtres —, téléphone couché, ordinateur à la souris et petit écran 1024×600, cibles de 44 px au moins sur chaque écran et dans chaque fenêtre, joker au doigt sans clic fantôme, fins de partie — défi à cheval sur minuit, « +5 mots », atelier fini sans assez d'étoiles —, son déverrouillé au premier appui, traversée de tous les écrans, glisser au doigt avec de vrais évènements tactiles — y compris relâcher hors du plateau et deuxième doigt —, appuis successifs, clavier accentué, onglet caché, stockage indisponible, dictionnaire avec et sans Web Worker, 4 captures de référence). `npm run e2e` : un robot joue au doigt dans Chromium (campagne, défi, partie libre, sauvegarde corrompue, fin) ; `PARCOURS=complet npm run e2e` joue les 120 niveaux dans l'interface |
+| Tests nombreux | `npm run unit` : 198 tests Vitest (habillage : verbe, palette, contrastes AA de chaque couple texte / matière, police embarquée avec sa licence, animations sur transform et opacity seulement ; mots du bilan : 8 titres de victoire, exploit nommé, raison précise d'une défaite ; son préparé avant le premier geste avec un faux Web Audio, musique qui attend le retour de l'appli passée derrière ; défi joué à cheval sur minuit ; pluriels affichés ; dictionnaire transmis par le Web Worker identique sur les 182 000 formes, repli sur le fil principal dans 5 scénarios de panne ; gestes du plateau : glisser, retour arrière, relâcher hors du plateau, deuxième doigt, annulation ; analyse de la courbe de difficulté ; dictionnaire et forme des entrées, saisie accentuée et ligatures œ/æ, grilles — chaque plateau de départ offre au moins 8 mots sur les 120 niveaux, 365 défis et 40 parties libres —, plateau, sélection au doigt, solveur, score, partie, campagne, progression, calendrier du défi, partage, sauvegarde : versions, migrations, 10 formes de corruption, quota plein ; garde-fou d'architecture : aucun fichier source > 400 lignes, moteur sans DOM) |
+| Parcours complet automatisé | `tests/unit/parcours.test.ts` : un robot au vocabulaire courant joue les 120 niveaux avec déblocages et sauvegarde/rechargement à chaque niveau. `npm run e2e:pw` : 52 tests Playwright au format téléphone et ordinateur (habillage sur 360 × 800 : « Composer » en caractères de plomb, cibles de 48 px, aucun texte sous 12 px, mouvement réduit ; grille « top 10 mobile » : premier geste en moins de 10 s et un seul écran avant de jouer, bouton principal dans la zone du pouce, main fantôme sur plateau assombri, bilan en file avec la prochaine récompense en dernier, défaite expliquée, contrastes d'au moins 4,5:1 ; fumée, jeu au clavier seul — Madame Virgule, mots, joker, fenêtres —, téléphone couché, ordinateur à la souris et petit écran 1024×600, cibles de 44 px au moins sur chaque écran et dans chaque fenêtre, joker au doigt sans clic fantôme, fins de partie — défi à cheval sur minuit, « +5 mots », atelier fini sans assez d'étoiles —, son déverrouillé au premier appui, traversée de tous les écrans, glisser au doigt avec de vrais évènements tactiles — y compris relâcher hors du plateau et deuxième doigt —, appuis successifs, clavier accentué, onglet caché, stockage indisponible, dictionnaire avec et sans Web Worker, 4 captures de référence). `npm run e2e` : un robot joue au doigt dans Chromium (campagne, défi, partie libre, sauvegarde corrompue, fin) ; `PARCOURS=complet npm run e2e` joue les 120 niveaux dans l'interface |
 | CI bloquante | `.github/workflows/ci.yml` : types, tests, build, budget de poids, Playwright, parcours navigateur, puis déploiement GitHub Pages |
 | Sauvegarde versionnée et robuste | `src/core/sauvegarde.ts` : enveloppe versionnée + somme de contrôle, copie de secours, chaîne de migrations, normalisation champ par champ, refus d'écraser une version future (même quand le secours est lisible), code de transfert |
 | Perf mobile | dictionnaire en trie à tableaux typés, préparé dans un **Web Worker** qui transfère ses tableaux à la page (repli sur le fil principal s'il manque) ; le score de Madame Virgule y est aussi calculé ; `npm run perf` mesure le démarrage (téléphone émulé, processeur ×4) ; `npm run budget` plafonne le poids compressé (code 50 Ko, worker du dictionnaire 175 Ko) ; plateau SVG animé en CSS ; particules sur canvas actives seulement quand il y en a, sans allocation par image, densité de pixels plafonnée à 2 ; son préparé pendant que l'écran titre est au repos (le premier appui ne crée plus le contexte audio, bruits calculés une seule fois) ; onglet caché : sauvegarde immédiate et audio en veille ; service worker hors ligne ; option « animations réduites » |
 | Difficulté maîtrisée | `npm run calibrate` : chaque niveau est joué par le robot, qui fixe le nombre de mots accordés et les seuils d'étoiles (`src/data/calibrage.json`) ; `npm run courbe` liste les niveaux qui sortent de la courbe ([rapport](docs/courbe-difficulte.md)) |
-| Clavier, doigt, souris, paysage | tout se joue au clavier seul (mot tapé, Entrée, Échap ; joker : lettre puis Entrée ; dialogues et fenêtres au focus piégé, Échap pour fermer) ; au doigt, toute commande fait au moins 44 × 44 px et une fenêtre ouverte sous le doigt ignore le relâcher de ce même doigt ; téléphone couché et écran d'ordinateur de 700 px de haut ou moins : partie sur deux colonnes, plateau entier visible à pleine hauteur |
+| Clavier, doigt, souris, paysage | tout se joue au clavier seul (mot tapé, Entrée, Échap ; joker : lettre puis Entrée ; dialogues et fenêtres au focus piégé, Échap pour fermer) ; au doigt, toute commande fait au moins 48 × 48 px et une fenêtre ouverte sous le doigt ignore le relâcher de ce même doigt ; téléphone couché et écran d'ordinateur de 700 px de haut ou moins : partie sur deux colonnes, plateau entier visible à pleine hauteur |
 | Non-régression visuelle | `tests/e2e/specs/captures.spec.ts` : accueil, carte, défi du jour et plateau comparés à des captures de référence (polices du dépôt, date et hasard fixés, animations coupées) |
 
 ## À décider par Kevin
@@ -94,7 +108,7 @@ src/core/      … et logique pure de l'interface : sélection et gestes au doig
 src/worker/    Web Worker du dictionnaire
 src/ui/        interface : écrans, plateau SVG (vue + dessin), audio synthétisé, effets, art vectoriel
 src/ui/ecrans/jeu/  écran de jeu découpé : affichage, coup joué, bonus, pause, fin de partie, clavier, tutoriel
-src/styles/    feuilles de style par zone (base, titre et carte, jeu, modales, autres écrans, accessibilité)
+src/styles/    feuilles de style par zone (base, matières de l'atelier, titre et carte, jeu, modales, autres écrans, accessibilité)
 src/data/      dictionnaire codé par préfixe, mots courants, calibrage
 tools/         build_dict.py (dictionnaire), calibrate.ts (calibrage), courbe.ts (rapport de difficulté), perf.mjs, budget.mjs, icones.mjs
 docs/          courbe-difficulte.md (rapport généré)
@@ -104,5 +118,5 @@ tests/e2e/     parcours robot (parcours.mjs), tests Playwright (specs/, captures
 
 ## Crédits
 
-Dictionnaire : `an-array-of-french-words` (MIT) et fréquences `wordfreq`. Polices Fraunces et Outfit (OFL).
+Dictionnaire : `an-array-of-french-words` (MIT) et fréquences `wordfreq`. Polices Playfair Display SC et Outfit (SIL Open Font License, textes dans `src/assets/polices/`).
 Personnage, logo, motifs et sons : créations originales (SVG et Web Audio).

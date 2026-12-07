@@ -50,7 +50,7 @@ export async function soumettre(ctx: ContexteJeu, chemin: readonly number[], ter
   app.vibrer(15);
   const der = positions[positions.length - 1]!;
   hud.flotter(`+${formatNombre(r.points.total)}`, der.x, der.y, r.points.rime ? 'rime' : '');
-  for (const p of positions) app.fx.eclat(p.x, p.y, ['#f3ead6', chapitre.accent, '#e8b44c'], 5, 0.6);
+  for (const p of positions) app.fx.eclat(p.x, p.y, ['#efe8d8', chapitre.accent, '#c62828'], 5, 0.6);
   if (orAvant > 0) {
     app.audio.or();
     app.fx.eclat(der.x, der.y, ['#ffe39a', '#e8b44c', '#fff6d0'], 10 * orAvant, 1);

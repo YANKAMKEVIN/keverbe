@@ -31,5 +31,5 @@ export function ecranLexique(app: App): Ecran {
     h('h2.section-titre', {}, 'Derniers mots trouvés'),
     recents.length ? h('section.nuage', {}, ...recents.map((m, k) => h('span', { style: `--k:${k}` }, m))) : h('p.vide', {}, 'Tes mots apparaîtront ici.'),
   );
-  return { element: racine, fond: '#14203d' };
+  return { element: racine };
 }

@@ -2,10 +2,10 @@
   "appId": "dev.kevin.keverbe",
   "appName": "KEVERBE",
   "webDir": "dist",
-  "backgroundColor": "#101a33",
+  "backgroundColor": "#1a1a1a",
   "loggingBehavior": "debug",
   "android": {
-    "backgroundColor": "#101a33",
+    "backgroundColor": "#1a1a1a",
     "allowMixedContent": false,
     "captureInput": false
   },
@@ -16,7 +16,7 @@
     }
   },
   "ios": {
-    "backgroundColor": "#101a33",
+    "backgroundColor": "#1a1a1a",
     "contentInset": "never",
     "scrollEnabled": false,
     "limitsNavigationsToAppBoundDomains": false

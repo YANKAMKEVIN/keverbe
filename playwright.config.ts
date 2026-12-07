@@ -25,6 +25,10 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${port}`,
     trace: 'off',
     locale: 'fr-FR',
+    // Même dessin des lettres sur toutes les machines : sans ce réglage, Chromium ajuste les
+    // contours des polices (hinting) selon la machine, et les captures de référence prises sur un
+    // poste ne correspondent plus à celles de la CI. Sans ajustement, comme sur un téléphone.
+    launchOptions: { args: ['--font-render-hinting=none'] },
   },
   projects: [
     {

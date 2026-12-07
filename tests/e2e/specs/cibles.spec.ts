@@ -2,7 +2,7 @@ import { type Page, expect, test } from '@playwright/test';
 import { ouvrir, partieLibre, passerVirgule, surveillerErreurs } from './outils';
 
 /**
- * Chaque commande visible mesure au moins 44 × 44 px (doigt) et n'est pas recouverte par un autre
+ * Chaque commande visible mesure au moins 48 × 48 px (doigt) et n'est pas recouverte par un autre
  * élément là où on la touche. Les cases à cocher cachées des réglages comptent par leur ligne entière.
  * Joué au format téléphone et au format ordinateur (projets « telephone » et « ordinateur »).
  */
@@ -17,7 +17,7 @@ async function cibles(page: Page, ecran: string): Promise<void> {
       const r = cible.getBoundingClientRect();
       if (!r.width || !r.height) continue;
       const nom = (el.getAttribute('aria-label') || cible.textContent || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 30);
-      if (r.width < 44 - 0.5 || r.height < 44 - 0.5) out.push(`${nom} : ${Math.round(r.width)}×${Math.round(r.height)} px`);
+      if (r.width < 48 - 0.5 || r.height < 48 - 0.5) out.push(`${nom} : ${Math.round(r.width)}×${Math.round(r.height)} px`);
       if (r.right > innerWidth + 1 || r.left < -1) out.push(`${nom} : sort de l'écran sur le côté`);
       const x = (r.left + r.right) / 2;
       const y = (r.top + r.bottom) / 2;
@@ -30,7 +30,7 @@ async function cibles(page: Page, ecran: string): Promise<void> {
   expect(defauts, `cibles trop petites ou cachées (${ecran})`).toEqual([]);
 }
 
-test('toutes les commandes font au moins 44 px et ne sont pas recouvertes, sur chaque écran', async ({ page }) => {
+test('toutes les commandes font au moins 48 px et ne sont pas recouvertes, sur chaque écran', async ({ page }) => {
   const erreurs = surveillerErreurs(page);
   await ouvrir(page);
   const titre = page.locator('.ecran.titre');
@@ -44,7 +44,7 @@ test('toutes les commandes font au moins 44 px et ne sont pas recouvertes, sur c
     await expect(titre).toBeVisible();
   };
   // Premier lancement : le niveau 1 d'abord (main fantôme), puis la carte.
-  await page.getByRole('button', { name: 'Commencer', exact: true }).click();
+  await page.getByRole('button', { name: 'Composer', exact: true }).click();
   await expect(page.locator('.main-tuto')).toBeVisible();
   await cibles(page, 'premier niveau');
   await page.getByRole('button', { name: 'Pause', exact: true }).click();

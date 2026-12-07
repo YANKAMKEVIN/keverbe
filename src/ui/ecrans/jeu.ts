@@ -23,7 +23,7 @@ export function ecranJeu(app: App, def: NiveauDef): Ecran {
   const partie = new Partie(def, dicos.mots);
   const chapitre = CHAPITRES[def.chapitre]!;
   const campagne = def.mode === 'campagne';
-  const racine = h('div.ecran.jeu', { 'data-mode': def.mode, style: `--accent:${campagne ? chapitre.accent : '#e8b44c'}` });
+  const racine = h('div.ecran.jeu', { 'data-mode': def.mode, style: `--accent:${campagne ? chapitre.accent : '#efe8d8'}` });
   const etat: EtatJeu = { fini: false, occupe: false, scoreVirgule: null, motsEnregistres: 0, rimesEnregistrees: 0 };
 
   const hud = creerHud(app, def, partie, chapitre, () => ouvrirPause(ctx, () => terminerLibre(ctx)));
@@ -89,7 +89,6 @@ export function ecranJeu(app: App, def: NiveauDef): Ecran {
 
   return {
     element: racine,
-    fond: campagne ? chapitre.fond : '#101a33',
     quitter: () => {
       retirerClavier();
       tutoriel.finir();

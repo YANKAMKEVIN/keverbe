@@ -47,7 +47,7 @@ test('traversée de tous les écrans, aller et retour', async ({ page }) => {
   await expect(titre).toBeVisible();
 
   // Premier niveau depuis la carte : Madame Virgule a déjà parlé, le plateau apparaît tout de suite.
-  await page.getByRole('button', { name: 'Commencer', exact: true }).click();
+  await page.getByRole('button', { name: 'Composer', exact: true }).click();
   await page.locator('.niveau.courant').click();
   await expect(page.locator('.dialogue')).toHaveCount(0);
   await expect(page.locator('.ecran.jeu[data-mode="campagne"] svg.plateau')).toBeVisible();

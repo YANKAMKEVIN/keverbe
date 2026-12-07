@@ -6,7 +6,7 @@ test.describe('Fumée', () => {
     const erreurs = surveillerErreurs(page);
     await ouvrir(page);
     await expect(page).toHaveTitle(/KEVERBE/i);
-    await expect(page.getByRole('button', { name: 'Commencer', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Composer', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Défi du jour', exact: true })).toBeVisible();
     await expect(page.locator('link[rel="manifest"]')).toHaveCount(1);
     await sansDebordement(page);
@@ -65,7 +65,7 @@ test.describe('Fumée', () => {
       Object.defineProperty(window, 'localStorage', { configurable: true, get: () => { throw new DOMException('bloqué', 'SecurityError'); } });
     });
     await ouvrir(page);
-    await page.getByRole('button', { name: 'Commencer', exact: true }).click();
+    await page.getByRole('button', { name: 'Composer', exact: true }).click();
     await expect(page.locator('.ecran.jeu[data-mode="campagne"]')).toBeVisible();
     expect(erreurs).toEqual([]);
   });

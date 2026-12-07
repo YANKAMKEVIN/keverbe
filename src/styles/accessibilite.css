@@ -1,9 +1,9 @@
 /* ---------------- Accessibilité / perf ---------------- */
-:focus-visible { outline: 2px solid var(--or-clair); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--papier); outline-offset: 3px; }
+.modale :focus-visible, .dialogue-corps :focus-visible { outline-color: var(--encre); }
 html.reduit *, html.reduit *::before, html.reduit *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
-html.reduit .flotteurs { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .flotteurs, .engrenage { animation: none !important; }
+  .logo-bloc, .engrenage, .titre-virgule, .niveau.courant .niveau-hex, .tuile .lueur { animation: none !important; }
 }
 @media (min-width: 720px) {
   .plateau { max-height: 60vh; }
@@ -13,7 +13,7 @@ html.reduit .flotteurs { display: none; }
   .apercu { min-height: 48px; }
   .apercu-mot { font-size: 1.5rem; }
   .coups-val { font-size: 1.4rem; }
-  .titre-virgule { width: 84px; }
+  .titre-epreuve { margin-top: 20px; padding-top: 14px; padding-bottom: 12px; }
   .plateau { max-height: 50dvh; }
 }
 
@@ -27,7 +27,7 @@ html.reduit .flotteurs { display: none; }
 .modale:focus, .dialogue:focus { outline: none; }
 
 /* Téléphone couché : l'écran titre passe sur deux colonnes (logo à gauche, menu à droite)
-   pour que « Commencer » reste visible sans défiler. */
+   pour que « Composer » reste visible sans défiler. */
 @media (orientation: landscape) and (max-height: 520px) {
   .ecran.titre {
     max-width: 880px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr;
@@ -35,8 +35,11 @@ html.reduit .flotteurs { display: none; }
   }
   .titre .barre-haut { grid-column: 1 / -1; }
   .titre-centre { margin-top: 0; }
-  .titre-logo { width: min(100%, 320px); }
-  .titre-virgule { width: 64px; margin-top: 2vh; }
+  .titre-epreuve { margin-top: 14px; padding: 10px 84px 10px 16px; }
+  .titre-sous { font-size: 1.2rem; margin: 2px 0 4px; padding-bottom: 4px; }
+  .titre-virgule { width: 56px; }
+  .epreuve-note, .titre-epreuve .tampon { display: none; }
+  .casse { grid-template-columns: repeat(14, 1fr); }
 }
 
 /* Téléphone couché ou petit écran d'ordinateur (hauteur ≤ 700 px), en partie : le plateau occupe

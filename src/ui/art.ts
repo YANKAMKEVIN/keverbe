@@ -2,13 +2,7 @@
 import type { Chapitre } from '../core/chapitres';
 import { creerRng } from '../core/rng';
 
-const HEX = (cx: number, cy: number, r: number): string =>
-  Array.from({ length: 6 }, (_, k) => {
-    const a = (Math.PI / 3) * k;
-    return `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`;
-  }).join(' ');
-
-/** Madame Virgule : une virgule d'encre à lunettes dorées, gardienne de l'atelier. */
+/** Madame Virgule : une virgule d'encre noire à lunettes de plomb, plume rouge au chapeau, gardienne de l'atelier. */
 export function virgule(humeur: 'joie' | 'calme' | 'surprise' = 'calme'): string {
   const bouche = humeur === 'joie'
     ? '<path d="M50 70 Q60 80 70 70" stroke="#f3ead6" stroke-width="3" fill="none" stroke-linecap="round"/>'
@@ -17,14 +11,14 @@ export function virgule(humeur: 'joie' | 'calme' | 'surprise' = 'calme'): string
       : '<path d="M52 72 Q60 77 68 72" stroke="#f3ead6" stroke-width="3" fill="none" stroke-linecap="round"/>';
   return `<svg viewBox="0 0 120 150" class="virgule" aria-hidden="true">
   <defs>
-    <radialGradient id="vg-corps" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#3a3568"/><stop offset="0.55" stop-color="#1d1a3a"/><stop offset="1" stop-color="#0e0c20"/></radialGradient>
-    <linearGradient id="vg-or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe6a3"/><stop offset="1" stop-color="#c98a22"/></linearGradient>
+    <radialGradient id="vg-corps" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#4a4a4a"/><stop offset="0.55" stop-color="#1a1a1a"/><stop offset="1" stop-color="#050505"/></radialGradient>
+    <linearGradient id="vg-or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3f1ec"/><stop offset="1" stop-color="#8d8b84"/></linearGradient>
   </defs>
   <ellipse cx="60" cy="144" rx="30" ry="4" fill="#000" opacity="0.25"/>
   <path d="M84 86 C88 112 70 134 40 142 C56 124 62 110 60 96 Z" fill="url(#vg-corps)"/>
   <circle cx="60" cy="58" r="40" fill="url(#vg-corps)"/>
-  <circle cx="60" cy="18" r="11" fill="#1d1a3a"/>
-  <path d="M66 12 C84 -6 104 -2 108 4 C96 6 84 12 70 18 Z" fill="#e4573d"/>
+  <circle cx="60" cy="18" r="11" fill="#1a1a1a"/>
+  <path d="M66 12 C84 -6 104 -2 108 4 C96 6 84 12 70 18 Z" fill="#c62828"/>
   <path d="M70 16 L100 2" stroke="#f3ead6" stroke-width="1.2" opacity="0.6"/>
   <ellipse cx="44" cy="40" rx="9" ry="5" fill="#fff" opacity="0.12" transform="rotate(-30 44 40)"/>
   <circle cx="47" cy="55" r="12" fill="#fff" opacity="0.08"/>
@@ -34,34 +28,18 @@ export function virgule(humeur: 'joie' | 'calme' | 'surprise' = 'calme'): string
   <path d="M59 54 Q60 51 61 54" stroke="url(#vg-or)" stroke-width="2.5" fill="none"/>
   <ellipse class="oeil" cx="47" cy="56" rx="4" ry="5" fill="#f3ead6"/>
   <ellipse class="oeil" cx="73" cy="56" rx="4" ry="5" fill="#f3ead6"/>
-  <circle cx="48.5" cy="54" r="1.4" fill="#1d1a3a"/>
-  <circle cx="74.5" cy="54" r="1.4" fill="#1d1a3a"/>
-  <circle cx="38" cy="70" r="5" fill="#e4573d" opacity="0.35"/>
-  <circle cx="82" cy="70" r="5" fill="#e4573d" opacity="0.35"/>
+  <circle cx="48.5" cy="54" r="1.4" fill="#1a1a1a"/>
+  <circle cx="74.5" cy="54" r="1.4" fill="#1a1a1a"/>
+  <circle cx="38" cy="70" r="5" fill="#c62828" opacity="0.55"/>
+  <circle cx="82" cy="70" r="5" fill="#c62828" opacity="0.55"/>
   ${bouche}
 </svg>`;
 }
 
-/** Logo : les lettres de KEVERBE sur des blocs typographiques hexagonaux. */
+/** Logo : KEVERBE composé en caractères de plomb, serrés dans un composteur (HTML, styles dans titre-carte.css). */
 export function logo(): string {
-  const lettres = 'KEVERBE'.split('');
-  const r = 26;
-  const pas = 46;
-  const blocs = lettres.map((l, i) => {
-    const cx = 32 + i * pas;
-    const cy = 36 + (i % 2 === 1 ? 10 : 0);
-    const or = i === 0;
-    return `<g class="logo-bloc" style="--i:${i}">
-      <polygon points="${HEX(cx, cy + 5, r)}" fill="${or ? '#8a5a12' : '#9f8b62'}"/>
-      <polygon points="${HEX(cx, cy, r)}" fill="url(#${or ? 'lg-or' : 'lg-papier'})" stroke="${or ? '#fff1c4' : '#fffaf0'}" stroke-opacity="0.6" stroke-width="1.2"/>
-      <text x="${cx}" y="${cy + 11}" text-anchor="middle" class="logo-lettre" fill="${or ? '#3a2405' : '#14203d'}">${l}</text>
-    </g>`;
-  }).join('');
-  return `<svg viewBox="0 0 340 92" class="logo" role="img" aria-label="KEVERBE">
-  <defs>
-    <linearGradient id="lg-papier" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#e6d6b3"/></linearGradient>
-    <linearGradient id="lg-or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="0.5" stop-color="#e8b44c"/><stop offset="1" stop-color="#b87a1c"/></linearGradient>
-  </defs>${blocs}</svg>`;
+  const blocs = [...'KEVERBE'].map((l, i) => `<span class="logo-bloc" style="--i:${i}">${l}</span>`).join('');
+  return `<div class="logo" role="img" aria-label="KEVERBE">${blocs}</div>`;
 }
 
 /** Illustration d'en-tête propre à chaque atelier (générée, déterministe). */
@@ -75,7 +53,7 @@ export function motifChapitre(c: Chapitre, largeur = 360, hauteur = 140): string
       for (let y = 18; y < hauteur; y += 26) {
         for (let x = 10; x < largeur; x += 34) {
           parts.push(`<rect x="${x}" y="${y}" width="28" height="20" rx="2" fill="none" stroke="${a}" stroke-opacity="0.35"/>`);
-          if (rng.next() < 0.45) parts.push(`<text x="${x + 14}" y="${y + 15}" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="13" fill="${a}" fill-opacity="${r(0.3, 0.7).toFixed(2)}">${'ABCDEFGHIJLMNOPRSTUV'[rng.int(20)]}</text>`);
+          if (rng.next() < 0.45) parts.push(`<text x="${x + 14}" y="${y + 15}" text-anchor="middle" font-family="Playfair Display SC, Georgia, serif" font-size="13" fill="${a}" fill-opacity="${r(0.3, 0.7).toFixed(2)}">${'ABCDEFGHIJLMNOPRSTUV'[rng.int(20)]}</text>`);
         }
       }
       break;
@@ -183,19 +161,19 @@ export const ICONES = {
 export function iconeObjectif(type: string): string {
   switch (type) {
     case 'score':
-      return '<svg viewBox="0 0 24 24" class="icone"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#e8b44c"/></svg>';
+      return '<svg viewBox="0 0 24 24" class="icone"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#c62828"/></svg>';
     case 'or':
       return '<svg viewBox="0 0 24 24" class="icone"><circle cx="12" cy="12" r="9" fill="#e8b44c"/><circle cx="12" cy="12" r="6" fill="none" stroke="#8a5a12" stroke-width="1.5"/><path d="M12 8.5l1 2.2 2.4.2-1.8 1.6.6 2.4L12 13.6l-2.2 1.3.6-2.4-1.8-1.6 2.4-.2z" fill="#8a5a12"/></svg>';
     case 'encre':
-      return '<svg viewBox="0 0 24 24" class="icone"><path d="M12 3c3 4.5 6 7.5 6 11a6 6 0 01-12 0c0-3.5 3-6.5 6-11z" fill="#2f4f9e"/><ellipse cx="9.8" cy="13" rx="1.6" ry="2.4" fill="#fff" opacity="0.4"/></svg>';
+      return '<svg viewBox="0 0 24 24" class="icone"><path d="M12 3c3 4.5 6 7.5 6 11a6 6 0 01-12 0c0-3.5 3-6.5 6-11z" fill="#1a1a1a"/><ellipse cx="9.8" cy="13" rx="1.6" ry="2.4" fill="#fff" opacity="0.4"/></svg>';
     case 'plomb':
-      return '<svg viewBox="0 0 24 24" class="icone"><path d="M7 9h10l3 11H4z" fill="#6f7a90"/><circle cx="12" cy="6" r="3" fill="none" stroke="#6f7a90" stroke-width="2"/><path d="M9 14h6" stroke="#3c4252" stroke-width="1.6"/></svg>';
+      return '<svg viewBox="0 0 24 24" class="icone"><path d="M7 9h10l3 11H4z" fill="#5b5b5b"/><circle cx="12" cy="6" r="3" fill="none" stroke="#5b5b5b" stroke-width="2"/><path d="M9 14h6" stroke="#1a1a1a" stroke-width="1.6"/></svg>';
     case 'cire':
-      return '<svg viewBox="0 0 24 24" class="icone"><path d="M12 2.5l2.2 1.6 2.7-.2 1 2.5 2.4 1.3-.5 2.7 1.3 2.4-1.9 2 .1 2.7-2.6.7-1.4 2.3-2.6-.8-2.5 1.1-1.6-2.2-2.7-.5-.2-2.7L3.4 13l1.1-2.5-.7-2.6 2.3-1.4.7-2.6 2.7.2z" fill="#d8452f"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="#7c1d12" stroke-width="1.4"/></svg>';
+      return '<svg viewBox="0 0 24 24" class="icone"><path d="M12 2.5l2.2 1.6 2.7-.2 1 2.5 2.4 1.3-.5 2.7 1.3 2.4-1.9 2 .1 2.7-2.6.7-1.4 2.3-2.6-.8-2.5 1.1-1.6-2.2-2.7-.5-.2-2.7L3.4 13l1.1-2.5-.7-2.6 2.3-1.4.7-2.6 2.7.2z" fill="#c62828"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="#6e1212" stroke-width="1.4"/></svg>';
     case 'long':
-      return '<svg viewBox="0 0 24 24" class="icone"><rect x="2" y="8" width="20" height="8" rx="2" fill="#7fc8a9"/><path d="M6 12h12M15 9.5L18 12l-3 2.5" stroke="#0d3326" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+      return '<svg viewBox="0 0 24 24" class="icone"><rect x="2" y="8" width="20" height="8" rx="1" fill="#4fae86"/><path d="M6 12h12M15 9.5L18 12l-3 2.5" stroke="#0d3326" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
     case 'rime':
-      return '<svg viewBox="0 0 24 24" class="icone"><path d="M4 9a8 8 0 0116 0" stroke="#a98bf0" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M7 12a5 5 0 0110 0" stroke="#a98bf0" stroke-width="2.2" fill="none" stroke-linecap="round" opacity="0.7"/><circle cx="12" cy="17" r="2.5" fill="#a98bf0"/></svg>';
+      return '<svg viewBox="0 0 24 24" class="icone"><path d="M4 9a8 8 0 0116 0" stroke="#6d4fc4" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M7 12a5 5 0 0110 0" stroke="#6d4fc4" stroke-width="2.2" fill="none" stroke-linecap="round" opacity="0.7"/><circle cx="12" cy="17" r="2.5" fill="#6d4fc4"/></svg>';
     default:
       return '';
   }

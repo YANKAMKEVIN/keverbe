@@ -1,82 +1,96 @@
 /* ---------------- Écran de jeu ---------------- */
 .jeu { gap: 8px; padding-top: calc(var(--haut) + 6px); padding-bottom: calc(var(--bas) + 10px); min-height: 100dvh; }
-.jeu-entete { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 10px; }
+.jeu-entete { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 10px; }
 .jeu-titre { text-align: center; line-height: 1.1; }
-.jeu-titre .surtitre { display: block; font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
-.jeu-titre strong { font-family: var(--serif); font-size: 1.25rem; font-weight: 650; }
-.bandeau { display: flex; gap: 8px; align-items: stretch; }
-.puces { flex: 1; display: flex; gap: 6px; flex-wrap: wrap; }
-.puce {
-  flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 7px; padding: 7px 10px; border-radius: 14px;
-  background: var(--verre); border: 1px solid var(--verre-bord); transition: background 0.3s, border-color 0.3s;
-}
+.jeu-titre .surtitre { display: block; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.jeu-titre strong { font-family: var(--titre); font-size: 1.25rem; font-weight: 700; letter-spacing: 0.03em; }
+
+/* Bon de commande : les objectifs imprimés, et le talon détachable des mots restants. */
+.bandeau { display: flex; align-items: stretch; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.45); }
+.puces { flex: 1; display: flex; flex-wrap: wrap; }
+.puce { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 7px; padding: 7px 10px; border-radius: 0; }
+.puce + .puce { border-left: 1px solid rgba(26, 26, 26, 0.3); }
 .puce-ic { display: inline-flex; flex-shrink: 0; }
 .puce-ic .icone { width: 24px; height: 24px; }
-.puce-txt { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
-.puce-txt small { font-size: 0.68rem; color: var(--texte-doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.puce-val { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.02rem; }
-.puce.faite { background: rgba(127, 214, 156, 0.14); border-color: rgba(127, 214, 156, 0.5); }
-.puce.faite .puce-val { color: var(--vert); }
-.puce.vient { animation: puce-ok 0.6s cubic-bezier(0.3, 1.8, 0.5, 1); }
-@keyframes puce-ok { 40% { transform: scale(1.12); } }
-.coups {
-  flex: 0 0 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 16px;
-  background: linear-gradient(180deg, #fffaf0, #e3d2ae); color: #14203d; box-shadow: inset 0 -4px 0 rgba(120, 90, 40, 0.3);
+.puce-txt { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.puce-txt small { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--plomb); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.puce-val { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.02rem; white-space: nowrap; }
+/* Objectif tenu : visé d'un coup de tampon. */
+.puce.faite::after {
+  content: '✓'; position: absolute; top: 3px; right: 4px; width: 20px; height: 20px; display: grid; place-items: center;
+  border: 2px solid var(--rouge); border-radius: 50%; color: var(--rouge); font-size: 0.75rem; font-weight: 700; transform: rotate(-10deg);
 }
-.coups-val { font-family: var(--serif); font-size: 1.7rem; line-height: 1; font-weight: 750; font-variant-numeric: tabular-nums; }
-.coups small { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; opacity: 0.7; }
-.coups.alerte { background: linear-gradient(180deg, #ffd9cf, #f08a74); animation: alerte 1.2s ease-in-out infinite; }
+.puce.vient::after { animation: tamponne-puce 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes tamponne-puce { from { opacity: 0; transform: rotate(-10deg) scale(2.4); } }
+.coups { flex: 0 0 68px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 0; border-left: 2px dashed var(--fond); }
+.coups-val { font-family: var(--titre); font-size: 1.75rem; line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums lining-nums; }
+.coups small { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; color: var(--plomb); }
+.coups.alerte { background-color: var(--rouge); color: var(--papier); animation: alerte 1.2s ease-in-out infinite; }
+.coups.alerte small { color: var(--papier); }
 @keyframes alerte { 50% { transform: scale(1.05); } }
+
+/* Score : lu sur un typomètre, la réglette graduée du typographe. */
 .zone-score { padding: 2px 2px 0; }
 .score-ligne { display: flex; justify-content: space-between; align-items: baseline; }
 .score-ligne span { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--texte-doux); }
-.score-val { font-family: var(--serif); font-size: 1.5rem; font-variant-numeric: tabular-nums; color: var(--or-clair); }
+.score-val { font-family: var(--titre); font-weight: 700; font-size: 1.5rem; font-variant-numeric: tabular-nums lining-nums; }
 .score-val.pulse { animation: pulse 0.45s ease; }
-@keyframes pulse { 40% { transform: scale(1.15); color: #fff; } }
+@keyframes pulse { 40% { transform: scale(1.15); } }
 .score-note { font-size: 0.85rem; color: var(--texte-doux); }
-.jauge { position: relative; height: 10px; border-radius: 99px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--verre-bord); margin: 6px 0 12px; }
-.jauge-rempli { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--or-fonce), var(--or), var(--or-clair)); transition: width 0.6s cubic-bezier(0.3, 1.2, 0.5, 1); box-shadow: 0 0 12px rgba(232, 180, 76, 0.5); }
-.repere { position: absolute; top: 50%; transform: translate(-50%, -50%); color: rgba(255, 255, 255, 0.3); display: inline-flex; }
-.repere .icone { width: 20px; height: 20px; }
-.repere.atteint { color: var(--or); animation: etoile-pop 0.5s ease both; filter: drop-shadow(0 0 4px var(--or)); }
-
-.apercu { min-height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.apercu-mot {
-  font-family: var(--serif); font-weight: 750; font-size: clamp(1.6rem, 7vw, 2.2rem); letter-spacing: 0.08em; line-height: 1.05;
-  min-height: 1.1em; color: var(--papier); transition: color 0.15s;
+.jauge {
+  position: relative; height: 12px; margin: 6px 0 12px; overflow: hidden; border-bottom: 2px solid var(--plomb);
+  background: repeating-linear-gradient(90deg, #4a4a4a 0 1px, transparent 1px 6px) 0 100% / 100% 5px no-repeat, repeating-linear-gradient(90deg, #6a6a6a 0 1px, transparent 1px 30px) 0 100% / 100% 10px no-repeat;
 }
+.jauge-rempli { height: 100%; width: 100%; background: var(--rouge); opacity: 0.9; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); transition: transform 0.6s cubic-bezier(0.3, 1.2, 0.5, 1); }
+.zone-score .jauge { overflow: visible; }
+.repere { position: absolute; top: 40%; transform: translate(-50%, -50%); color: #6a6a6a; display: inline-flex; }
+.repere .icone { width: 20px; height: 20px; }
+.repere.atteint { color: var(--papier); animation: etoile-pop 0.5s ease both; }
+
+/* Aperçu : le mot se compose dans un composteur (butée à gauche, semelle dessous). */
+.apercu {
+  min-height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  border-left: 3px solid var(--plomb); border-bottom: 3px solid var(--plomb); padding: 2px 6px 4px;
+}
+.apercu-mot { font-family: var(--titre); font-weight: 900; font-size: clamp(1.6rem, 7vw, 2.2rem); letter-spacing: 0.08em; line-height: 1.05; min-height: 1.1em; color: var(--papier); text-transform: uppercase; }
 .apercu-info { font-size: 0.86rem; color: var(--texte-doux); min-height: 1.2em; font-variant-numeric: tabular-nums; }
-.apercu[data-statut='valide'] .apercu-mot { color: var(--vert); text-shadow: 0 0 18px rgba(127, 214, 156, 0.45); }
+.apercu[data-statut='valide'] .apercu-mot { color: var(--vert); }
 .apercu[data-statut='valide'] .apercu-info { color: var(--vert); font-weight: 700; }
-.apercu[data-statut='deja'] .apercu-mot { color: #9fb0da; }
-.apercu[data-statut='joue'] .apercu-mot { color: var(--or-clair); animation: joue 0.5s ease; }
-.apercu[data-statut='joue'] .apercu-info { color: var(--or-clair); font-weight: 700; }
-.apercu[data-statut='introuvable'] .apercu-mot { color: #f08a74; }
+.apercu[data-statut='deja'] .apercu-mot { color: #a3a3a3; }
+.apercu[data-statut='joue'] .apercu-mot { animation: joue 0.5s ease; }
+.apercu[data-statut='joue'] .apercu-info { color: var(--papier); font-weight: 700; }
+.apercu[data-statut='introuvable'] .apercu-mot { color: var(--rouge-clair); }
 @keyframes joue { 30% { transform: scale(1.12); } }
 
+/* Plateau : des caractères de plomb rangés dans les cassetins. */
 .zone-plateau { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; touch-action: none; }
 .plateau { width: 100%; max-height: 56dvh; touch-action: none; overflow: visible; }
-.case { fill: rgba(0, 0, 0, 0.28); stroke: rgba(255, 255, 255, 0.04); }
+.case { fill: #101010; stroke: #343434; stroke-width: 2; }
 .tuile { transition: transform 0.25s cubic-bezier(0.33, 1.35, 0.55, 1), opacity 0.3s; cursor: pointer; }
 .tuile .interieur { transform-box: fill-box; transform-origin: center; transition: transform 0.14s ease, opacity 0.2s; }
-.tuile .ombre { fill: #9f8b62; }
+.tuile .ombre { fill: #5b5b5b; }
 .tuile .ombre-or { fill: #8a5a12; }
-.tuile .ombre-plomb { fill: #23283a; }
-.tuile .filet { fill: none; stroke: rgba(160, 130, 80, 0.25); stroke-width: 1.5; }
+.tuile .ombre-plomb { fill: #0c0c0c; }
+.tuile .cran { stroke: #2e2e2e; stroke-width: 2.5; stroke-linecap: round; }
+.tuile .filet { fill: none; stroke: #fff; stroke-opacity: 0.55; stroke-width: 1.5; }
 .tuile .corps { transition: fill 0.12s; }
-.tuile .lettre { font-family: var(--serif); font-weight: 680; font-size: 44px; fill: #14203d; pointer-events: none; }
-.tuile .lettre.qu { font-size: 34px; }
+.tuile .lettre { font-family: var(--titre); font-weight: 900; font-size: 48px; fill: var(--encre); pointer-events: none; }
+.tuile .lettre.qu { font-size: 38px; }
 .tuile.or .lettre { fill: #3a2405; }
-.tuile .valeur { font-family: var(--sans); font-weight: 600; font-size: 12px; fill: rgba(20, 32, 61, 0.55); }
-.tuile .lettre-cire { font-family: var(--serif); font-weight: 700; font-size: 30px; fill: #ffe0d6; opacity: 0.9; }
+.tuile .valeur { font-family: var(--sans); font-weight: 700; font-size: 22px; fill: #4a4a4a; }
+.tuile .lettre-cire { font-family: var(--titre); font-weight: 900; font-size: 32px; fill: #ffe0d6; opacity: 0.9; }
 .tuile .lueur { animation: lueur 1.8s ease-in-out infinite; }
 @keyframes lueur { 50% { opacity: 0.35; } }
+/* Lettre choisie : elle est encrée (noir), verte si le mot est bon, grise s'il est déjà tiré. */
 .tuile.choisie .interieur { transform: scale(1.07) translateY(-2px); }
 .tuile.choisie .corps { fill: url(#t-choisi); }
+.tuile.choisie .lettre, .tuile.choisie .valeur, .tuile.indice .lettre, .tuile.indice .valeur { fill: var(--papier); }
+.tuile.choisie .filet, .tuile.indice .filet { stroke-opacity: 0.18; }
 .tuile.choisie.statut-valide .corps { fill: url(#t-valide); }
 .tuile.choisie.statut-deja .corps { fill: url(#t-deja); }
+/* Indice de Madame Virgule : à l'encre rouge de la correctrice. */
 .tuile.indice .interieur { animation: indice 1.4s ease-in-out infinite; animation-delay: calc(var(--rang) * 0.12s); }
-.tuile.indice .corps { fill: url(#t-choisi); }
+.tuile.indice .corps { fill: url(#t-indice); }
 @keyframes indice { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.1) translateY(-3px); } }
 .tuile.secousse .interieur { animation: secousse 0.38s ease; }
 @keyframes secousse { 20% { transform: translateX(-6px) rotate(-3deg); } 50% { transform: translateX(6px) rotate(3deg); } 80% { transform: translateX(-3px); } }
@@ -91,48 +105,48 @@
 .tuile.fissure .interieur { animation: secousse 0.3s ease; }
 .tuile.plomb { cursor: default; }
 .tuile.scellee { cursor: not-allowed; }
-.tache { fill: #172a63; opacity: 0.62; mix-blend-mode: multiply; pointer-events: none; }
-.tache.couche-2 { fill: #0c1a46; opacity: 0.82; }
+.tache { fill: #000; opacity: 0.34; pointer-events: none; }
+.tache.couche-2 { opacity: 0.58; }
 .encres { pointer-events: none; }
 .trait { pointer-events: none; }
-.trait .ligne { fill: none; stroke: var(--accent); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; }
-.trait .ligne.valide { stroke: #3fbf6a; }
-.trait .ligne.deja { stroke: #7f8fbf; }
-.trait .tete { fill: var(--accent); opacity: 0.9; }
-.trait .tete.valide { fill: #3fbf6a; }
+.trait .ligne { fill: none; stroke: var(--rouge); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
+.trait .ligne.valide { stroke: #4fd07c; }
+.trait .ligne.deja { stroke: #a3a3a3; }
+.trait .tete { fill: var(--rouge); }
+.trait .tete.valide { fill: #4fd07c; }
 .jeu.designation .tuile:not(.plomb):not(.scellee) .interieur { animation: indice 1s ease-in-out infinite; }
 
+/* Bonus : trois bons à détacher, le nombre restant frappé au tampon. */
 .barre-bonus { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .bonus {
-  position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 6px; border-radius: 16px;
-  border: 1px solid var(--verre-bord); background: var(--verre); cursor: pointer; font-weight: 600; font-size: 0.9rem;
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 48px; padding: 8px 6px;
+  border: 0; cursor: pointer; font-weight: 600; font-size: 0.9rem; outline: 1px dashed rgba(26, 26, 26, 0.5); outline-offset: -4px; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4);
 }
-.bonus .icone { width: 22px; height: 22px; color: var(--or-clair); }
-.bonus:active { transform: scale(0.96); }
+.bonus .icone { width: 22px; height: 22px; }
+.bonus:active { transform: translateY(3px); box-shadow: none; }
 .badge {
-  position: absolute; top: -7px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px;
-  background: var(--vermillon); color: #fff; font-size: 0.75rem; font-weight: 700; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  position: absolute; top: -8px; right: -5px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 99px;
+  background: var(--rouge); color: var(--papier); font-size: 0.8rem; font-weight: 700; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--fond); transform: rotate(8deg);
 }
-.badge.vide { background: var(--or); color: #2a1a03; }
-.jeu.designation .bonus:last-child { background: rgba(232, 180, 76, 0.2); border-color: var(--or); }
+.badge.vide { background: var(--encre); box-shadow: 0 0 0 2px var(--plomb); }
+.jeu.designation .bonus:last-child { background-color: var(--rouge); color: var(--papier); outline-color: var(--papier); }
 
 .calque-messages { position: absolute; inset: 0; pointer-events: none; display: grid; place-items: center; z-index: 3; }
 .banniere {
-  grid-area: 1 / 1; font-family: var(--serif); font-weight: 800; font-size: clamp(1.8rem, 9vw, 2.6rem); color: var(--papier);
-  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.35), 0 0 30px rgba(0, 0, 0, 0.6); animation: banniere 1.3s cubic-bezier(0.3, 1.5, 0.5, 1) both; text-align: center; padding: 0 10px;
+  grid-area: 1 / 1; font-family: var(--titre); font-weight: 900; font-size: clamp(1.8rem, 9vw, 2.6rem); color: var(--papier);
+  text-shadow: 0 3px 0 #000, 0 0 24px #000; animation: banniere 1.3s cubic-bezier(0.3, 1.5, 0.5, 1) both; text-align: center; padding: 0 10px;
 }
 .banniere.rime { color: #cdb8ff; }
-.banniere.eloge { color: var(--or-clair); }
-.banniere.victoire { color: var(--or-clair); font-size: clamp(2.1rem, 11vw, 3rem); }
+/* Victoire : « bon à tirer » frappé au tampon sur une bande de papier. */
+.banniere.victoire { padding: 6px 16px; background: var(--papier); color: var(--rouge); text-shadow: none; font-size: clamp(1.5rem, 7.5vw, 2.2rem); box-shadow: inset 0 0 0 3px var(--papier), inset 0 0 0 6px var(--rouge), var(--ombre); }
 .banniere.info { font-size: 1.3rem; font-family: var(--sans); font-weight: 700; }
-@keyframes banniere { 0% { transform: scale(0.4) rotate(-6deg); opacity: 0; } 20% { transform: scale(1.08) rotate(1deg); opacity: 1; } 75% { transform: scale(1); opacity: 1; } 100% { transform: translateY(-30px); opacity: 0; } }
+@keyframes banniere { 0% { transform: scale(0.4) rotate(-6deg); opacity: 0; } 20% { transform: scale(1.08) rotate(-3deg); opacity: 1; } 75% { transform: scale(1) rotate(-3deg); opacity: 1; } 100% { transform: translateY(-30px) rotate(-3deg); opacity: 0; } }
 .flottant {
-  position: fixed; z-index: 55; transform: translate(-50%, -50%); pointer-events: none; font-family: var(--serif); font-weight: 800; font-size: 1.6rem;
-  color: var(--or-clair); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5); animation: flottant 1.05s ease-out both;
+  position: fixed; z-index: 55; transform: translate(-50%, -50%); pointer-events: none; font-family: var(--titre); font-weight: 900; font-size: 1.6rem;
+  color: var(--papier); text-shadow: 0 2px 0 #000; animation: flottant 1.05s ease-out both;
 }
 .flottant.rime { color: #cdb8ff; }
 @keyframes flottant { from { opacity: 0; transform: translate(-50%, -20%) scale(0.6); } 20% { opacity: 1; transform: translate(-50%, -70%) scale(1.15); } to { opacity: 0; transform: translate(-50%, -200%) scale(1); } }
 /* Premier niveau : le mot montré par la main reste éclairé, le reste s'assombrit. */
 .jeu.tuto .tuile:not(.indice) { opacity: 0.38; }
-.main-tuto { position: fixed; left: 0; top: 0; width: 44px; z-index: 40; pointer-events: none; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5)); }
-
+.main-tuto { position: fixed; left: 0; top: 0; width: 44px; z-index: 40; pointer-events: none; }

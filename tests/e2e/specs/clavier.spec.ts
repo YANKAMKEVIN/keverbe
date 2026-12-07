@@ -12,7 +12,7 @@ test.describe('Au clavier seulement', () => {
   test('carte après le premier niveau : Madame Virgule garde le focus et se passe à la touche Entrée', async ({ page }) => {
     const erreurs = surveillerErreurs(page);
     await ouvrir(page);
-    await page.getByRole('button', { name: 'Commencer', exact: true }).click();
+    await page.getByRole('button', { name: 'Composer', exact: true }).click();
     await page.getByRole('button', { name: 'Pause', exact: true }).click();
     await page.getByRole('button', { name: 'Retour à la carte', exact: true }).click();
     await expect(page.locator('.dialogue')).toBeVisible();
@@ -28,10 +28,10 @@ test.describe('Au clavier seulement', () => {
     expect(erreurs).toEqual([]);
   });
 
-  test('premier lancement : « Commencer » à la touche Entrée, puis on joue un mot au clavier', async ({ page }) => {
+  test('premier lancement : « Composer » à la touche Entrée, puis on joue un mot au clavier', async ({ page }) => {
     const erreurs = surveillerErreurs(page);
     await ouvrir(page);
-    await page.getByRole('button', { name: 'Commencer', exact: true }).focus();
+    await page.getByRole('button', { name: 'Composer', exact: true }).focus();
     await page.keyboard.press('Enter');
     // Premier lancement : le niveau 1 s'ouvre tout de suite, sans carte ni dialogue.
     await expect(page.locator('.jeu-titre')).toContainText('Niveau 1');

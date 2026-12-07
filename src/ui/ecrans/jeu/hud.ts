@@ -85,7 +85,7 @@ export function creerHud(app: App, def: NiveauDef, partie: Partie, chapitre: Cha
     coups.classList.toggle('alerte', Number.isFinite(r) && r <= 3);
     scoreVal.textContent = formatNombre(partie.score);
     if (campagne) {
-      jauge.style.width = `${Math.min(100, (partie.score / maxJauge) * 100).toFixed(1)}%`;
+      jauge.style.setProperty('--p', Math.min(1, partie.score / maxJauge).toFixed(3));
       def.etoiles.forEach((seuil, k) => reperes[k]!.classList.toggle('atteint', partie.score >= seuil));
     }
     if (anime) {

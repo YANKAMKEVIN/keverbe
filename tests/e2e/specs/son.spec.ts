@@ -39,7 +39,7 @@ test.describe('Son préparé avant le premier appui', () => {
     const avant = await mesure(page);
     expect(avant.contextes).toBe(1);
     expect(avant.sons).toBe(0);
-    await page.getByRole('button', { name: 'Commencer', exact: true }).tap();
+    await page.getByRole('button', { name: 'Composer', exact: true }).tap();
     await expect.poll(async () => (await mesure(page)).etat).toBe('running');
     await page.evaluate(() => (window as any).__app.app.audio.clic());
     const apres = await mesure(page);
