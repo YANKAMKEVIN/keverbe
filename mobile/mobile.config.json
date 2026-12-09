@@ -1,8 +1,13 @@
 {
-  "$comment": "Kit mobile : source de l'icône = l'icône du jeu (public/icone.svg) rendue avec une marge de fond bleu nuit (mobile/icone-source.png), pour que l'hexagone reste entier dans les masques ronds d'Android. appId et nom : capacitor.config.json.",
+  "$comment": "Kit mobile : source de l'icône = le logo choisi pour la vitrine (mobile/icone-vitrine.webp), en pleine icône. appId et nom : capacitor.config.json.",
   "icon": {
-    "background": "mobile/icone-source.png",
-    "backgroundCrop": { "left": 0, "top": 0, "width": 1024, "height": 1024 },
+    "background": "mobile/icone-vitrine.webp",
+    "backgroundCrop": {
+      "left": 0,
+      "top": 0,
+      "width": 1024,
+      "height": 1024
+    },
     "color": "#101a33"
   }
 }
