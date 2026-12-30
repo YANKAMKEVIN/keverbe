@@ -51,6 +51,7 @@ textarea.code { width: 100%; font-family: ui-monospace, monospace; font-size: 0.
 
 /* Avis : une bande de papier glissée en haut de l'écran. */
 .toast {
+  pointer-events: none;
   position: fixed; left: 50%; top: calc(var(--haut) + 14px); transform: translateX(-50%); z-index: 70; padding: 10px 16px; border-left: 6px solid var(--encre);
   font-weight: 600; font-size: 0.92rem; box-shadow: var(--ombre); animation: toast 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both; white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis;
 }
