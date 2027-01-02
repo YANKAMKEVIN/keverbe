@@ -3,8 +3,9 @@ import { niveau } from './core/campagne';
 import { partieLibre } from './core/quotidien';
 import { App } from './ui/app';
 import { logo } from './ui/art';
-import { toast } from './ui/commun';
+import { bouton, toast } from './ui/commun';
 import { h } from './ui/dom';
+import { pieger } from './ui/focus';
 import { ecranCarte } from './ui/ecrans/carte';
 import { ecranDefi } from './ui/ecrans/defi';
 import { ecranFin } from './ui/ecrans/fin';
@@ -18,12 +19,40 @@ import { initNatif, isNative } from './native/natif';
 const app = new App(document.getElementById('app')!, document.getElementById('fx') as HTMLCanvasElement);
 
 /** Les écrans de jeu attendent le dictionnaire (chargé en arrière-plan). */
+let chargementActif = false;
 async function avecDicos(suite: () => void): Promise<void> {
+  if (chargementActif) return;
   if (app.dicos) return suite();
-  const voile = h('div.chargement', {}, h('div.chargement-logo', { html: logo() }), h('p', {}, 'On range les lettres…'));
+  chargementActif = true;
+  let annule = false;
+  let liberer = (): void => {};
+  const fermer = (): void => {
+    liberer();
+    voile.remove();
+    chargementActif = false;
+  };
+  const annuler = (): void => { annule = true; fermer(); };
+  const message = h('p', { role: 'status' }, 'On range les lettres…');
+  const actions = h('div.ligne-boutons', {}, bouton('Revenir à l’accueil', annuler, 'secondaire', undefined, { 'data-annuler-chargement': '' }));
+  const voile = h('div.chargement', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Préparation des lettres' },
+    h('div.chargement-logo', { html: logo() }), message, actions);
   document.body.append(voile);
-  await app.chargerDicos();
-  voile.remove();
+  liberer = pieger(voile, annuler);
+  try {
+    await app.chargerDicos();
+  } catch {
+    if (annule) return;
+    message.setAttribute('role', 'alert');
+    message.textContent = 'Les lettres n’ont pas pu être chargées. Ta progression est conservée.';
+    // Un import de module échoué peut rester en cache dans la page : recharger permet une
+    // vraie nouvelle tentative, sans effacer la sauvegarde ni les réglages.
+    const recharger = bouton('Recharger les lettres', () => window.location.reload(), 'primaire');
+    actions.prepend(recharger);
+    recharger.focus();
+    return;
+  }
+  if (annule) return;
+  fermer();
   suite();
 }
 
@@ -48,13 +77,13 @@ initNatif({
     const ecran = ecranAffiche();
     return {
       ecran: [...(ecran?.classList ?? [])].find((c) => c !== 'ecran' && !c.startsWith('ecran-')) ?? '',
-      fenetre: voile ? (voile.querySelector('.modale > .fermer') ? 'fermable' : 'bloquee') : null,
+      fenetre: document.querySelector('.chargement') ? 'fermable' : voile ? (voile.querySelector('.modale > .fermer') ? 'fermable' : 'bloquee') : null,
       dialogue: !!document.querySelector('.dialogue:not(.sort)'),
     };
   },
   retour(a) {
     if (a === 'dialogue') document.querySelector<HTMLElement>('.dialogue:not(.sort)')?.click();
-    else if (a === 'fermer') document.querySelector<HTMLElement>('.voile:not(.sort) .modale > .fermer')?.click();
+    else if (a === 'fermer') document.querySelector<HTMLElement>('[data-annuler-chargement], .voile:not(.sort) .modale > .fermer')?.click();
     else if (a === 'pause') ecranAffiche()?.querySelector<HTMLElement>('.jeu-entete .btn-rond')?.click();
     else if (a === 'accueil') nav.titre();
   },

@@ -16,7 +16,7 @@ const UP = JSON.parse(readFileSync(`${ROOT}capacitor.config.json`, 'utf8')).appI
 const OUT = process.env.SMOKE_SHOTS || 'tests/e2e/out';
 mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const simctl = (...a) => execFileSync('xcrun', ['simctl', ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 });
+const simctl = (...a) => execFileSync('xcrun', ['simctl', ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024, timeout: ['bootstatus', 'install'].includes(a[0]) ? 300000 : 60000 });
 const fails = [];
 const check = (ok, msg) => { console.log(`${ok ? 'OK   ' : 'ÉCHEC'} ${msg}`); if (!ok) fails.push(msg); return ok; };
 
@@ -27,14 +27,23 @@ const runtimes = Object.keys(devices).filter((r) => r.includes('iOS')).sort((a, 
   const [x, y] = [v(a), v(b)];
   return x[0] - y[0] || x[1] - y[1];
 });
-const rt = runtimes[runtimes.length - 1];
-const phone = devices[rt].filter((d) => /^iPhone \d+( Pro)?$/.test(d.name)).pop() || devices[rt].find((d) => d.name.startsWith('iPhone'));
+const selected = process.env.IOS_UDID;
+const rt = selected
+  ? runtimes.find((r) => devices[r].some((d) => d.udid === selected))
+  : runtimes[runtimes.length - 1];
+if (!rt) throw new Error(selected ? `IOS_UDID introuvable parmi les simulateurs iOS disponibles : ${selected}` : 'Aucun simulateur iOS disponible');
+const phone = selected
+  ? devices[rt].find((d) => d.udid === selected)
+  : devices[rt].filter((d) => /^iPhone \d+( Pro)?$/.test(d.name)).pop() || devices[rt].find((d) => d.name.startsWith('iPhone'));
+if (!phone) throw new Error('Aucun simulateur iPhone disponible');
 console.log(`      simulateur : ${phone.name} (${rt.split('.').pop()})`);
 try { simctl('boot', phone.udid); } catch { /* déjà démarré */ }
 simctl('bootstatus', phone.udid, '-b');
 simctl('install', phone.udid, APP);
 
 let journal = '';
+const repere = () => ({ index: journal.length, debut: `@${Math.floor(Date.now() / 1000)}` });
+const origine = repere();
 // Deux sources : la console de l'appli (print, stdout) et le journal unifié du simulateur (NSLog,
 // console de la WebView), qui reste lisible même si la console n'est pas rattachée à temps.
 const flux = spawn('xcrun', ['simctl', 'spawn', phone.udid, 'log', 'stream', '--level', 'debug', '--style', 'compact', '--predicate', 'process == "App"'], { stdio: ['ignore', 'pipe', 'pipe'] });
@@ -48,18 +57,19 @@ const lancer = () => {
 };
 // Journal enregistré du simulateur, relu régulièrement : il ne dépend pas du moment où « log stream » s'est rattaché.
 let archive = '';
-const relire = () => { try { archive = simctl('spawn', phone.udid, 'log', 'show', '--last', '15m', '--style', 'compact', '--predicate', 'process == "App"'); } catch { /* journal pas encore lisible */ } };
-const vu = (motif) => journal.includes(motif) || archive.includes(motif);
-const attendre = async (motif, ms) => {
+const relire = (debut = origine.debut) => { try { archive = simctl('spawn', phone.udid, 'log', 'show', '--start', debut, '--style', 'compact', '--predicate', 'process == "App"'); } catch { /* journal pas encore lisible */ } };
+const vu = (motif, depuis = origine) => journal.slice(depuis.index).includes(motif) || archive.includes(motif);
+const attendre = async (motif, ms, depuis = origine) => {
+  archive = '';
   const t0 = Date.now();
   let lu = 0;
   while (Date.now() - t0 < ms) {
-    if (vu(motif)) return true;
-    if (Date.now() - lu > 4000) { relire(); lu = Date.now(); continue; }
+    if (vu(motif, depuis)) return true;
+    if (Date.now() - lu > 4000) { relire(depuis.debut); lu = Date.now(); continue; }
     await sleep(250);
   }
-  relire();
-  return vu(motif);
+  relire(depuis.debut);
+  return vu(motif, depuis);
 };
 const capture = (nom) => simctl('io', phone.udid, 'screenshot', `${OUT}/ios-${nom}.png`);
 
@@ -76,12 +86,14 @@ try {
   if (ill) check(ill[1] === ill[2], `illustrations décodées par WebKit : ${ill[1]}/${ill[2]}`);
   capture('1-demarrage');
   // Arrière-plan : on ouvre Réglages par-dessus, puis on revient au jeu.
+  const avantPause = repere();
   simctl('launch', phone.udid, 'com.apple.Preferences');
-  check(await attendre(`${UP} iOS : kevpause`, 15000), 'arrière-plan : le jeu est prévenu (kevpause)');
+  check(await attendre(`${UP} iOS : kevpause`, 15000, avantPause), 'arrière-plan : le jeu est prévenu (kevpause)');
   await sleep(1500);
   journal += '\n--- retour ---\n';
+  const avantReprise = repere();
   simctl('launch', phone.udid, ID);
-  check(await attendre(`${UP} iOS : kevreprise`, 15000), 'retour dans l\'appli : le jeu est prévenu (kevreprise)');
+  check(await attendre(`${UP} iOS : kevreprise`, 15000, avantReprise), 'retour dans l\'appli : le jeu est prévenu (kevreprise)');
   await sleep(2000);
   capture('2-retour');
   const erreurs = journal.split('\n').filter((l) => /\[error\]|TypeError|ReferenceError|SyntaxError|Unhandled/.test(l));

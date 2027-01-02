@@ -11,6 +11,7 @@ import { createServer } from 'node:http';
 import { mkdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { chromium } from 'playwright';
+import { ouvrirNiveauCourant } from './carte.mjs';
 
 const RACINE = new URL('../../dist/', import.meta.url).pathname;
 const CAPTURES = process.env.CAPTURES_DIR ?? new URL('../../captures-e2e/', import.meta.url).pathname;
@@ -94,9 +95,7 @@ async function etape(objectif) {
   }
   if (await page.locator('.ecran.fin').count()) return 'fin';
   if (await page.locator('.ecran.carte').count()) {
-    const courant = page.locator('.niveau.courant');
-    await courant.scrollIntoViewIfNeeded();
-    await courant.click();
+    await ouvrirNiveauCourant(page);
     return;
   }
   if (await page.locator('.ecran.jeu').count()) {

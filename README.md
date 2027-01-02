@@ -58,6 +58,9 @@ npm run mobile:ios      # jeu construit -> ios/ (Mac avec Xcode pour la suite)
 open ios/App/App.xcodeproj
 ```
 
+Pour lancer le contrôle sur un simulateur précis : `IOS_UDID=<identifiant> node tests/e2e/ios.mjs chemin/vers/App.app`.
+Le test ne lit que les journaux de son exécution ; les événements de pause et de reprise doivent suivre les actions correspondantes.
+
 **Ce qu'il reste à faire de ton côté (Kevin)** : sans compte Apple Developer (99 $ par an), l'appli n'est pas signée ; elle tourne sur le simulateur mais ne s'installe ni sur un vrai iPhone, ni sur TestFlight, ni sur l'App Store. Avec le compte, il faudra créer l'identifiant `dev.kevin.keverbe` dans App Store Connect et ajouter aux secrets du dépôt le certificat de distribution et une clé d'API App Store Connect ; la CI pourra alors publier sur TestFlight.
 
 ## Contenu

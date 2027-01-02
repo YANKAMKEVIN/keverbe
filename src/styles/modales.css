@@ -51,6 +51,7 @@ textarea.code { width: 100%; font-family: ui-monospace, monospace; font-size: 0.
 
 /* Avis : une bande de papier glissée en haut de l'écran. */
 .toast {
+  pointer-events: none;
   position: fixed; left: 50%; top: calc(var(--haut) + 14px); transform: translateX(-50%); z-index: 70; padding: 10px 16px; border-left: 6px solid var(--encre);
   font-weight: 600; font-size: 0.92rem; box-shadow: var(--ombre); animation: toast 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both; white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis;
 }
@@ -70,8 +71,9 @@ textarea.code { width: 100%; font-family: ui-monospace, monospace; font-size: 0.
 .bulle-suite:focus-visible { outline: none; text-decoration: underline; }
 @keyframes clignote { 50% { opacity: 0.45; } }
 
-.chargement { position: fixed; inset: 0; z-index: 80; display: grid; place-content: center; justify-items: center; gap: 18px; background: var(--fond); color: var(--texte-doux); }
-.chargement-logo { width: 260px; }
+.chargement { position: fixed; inset: 0; z-index: 80; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; text-align: center; background: var(--fond); color: var(--texte-doux); }
+.chargement > p { max-width: 28rem; }
+.chargement-logo { width: min(260px, 75vw); }
 
 /* Bilan en file : chaque ligne arrive 300 ms après la précédente, la prochaine récompense en dernier. */
 @keyframes file { from { opacity: 0; transform: translateY(12px) scale(0.96); } 60% { transform: translateY(-2px) scale(1.02); } }

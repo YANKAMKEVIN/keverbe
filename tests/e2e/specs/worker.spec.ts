@@ -83,4 +83,48 @@ test.describe('Dictionnaire dans un Web Worker', () => {
     expect(r.service).toEqual(r.page);
     await partieLibre(page);
   });
+
+  test('dictionnaire indisponible : une issue claire et un rechargement sans perte', async ({ page }) => {
+    let indisponible = true;
+    const erreurs: string[] = [];
+    page.on('pageerror', (e) => erreurs.push(e.message));
+    await page.route(/\/assets\/(mots|courants)-.*\.js$/, (r) => indisponible
+      ? r.fulfill({ status: 503, body: '' }) : r.continue());
+    await page.goto('/?robot&sansworker');
+    await expect(page.getByRole('button', { name: 'Composer', exact: true })).toBeVisible();
+    await page.evaluate(() => {
+      const { app } = (window as any).__app;
+      app.sauvegarde.plumes = 37;
+      app.ecrireMaintenant();
+    });
+    await page.getByRole('button', { name: 'Composer', exact: true }).click();
+    await expect(page.getByRole('alert')).toContainText('Les lettres n’ont pas pu être chargées');
+    await expect(page.getByRole('button', { name: 'Revenir à l’accueil', exact: true })).toBeVisible();
+    indisponible = false;
+    await page.getByRole('button', { name: 'Recharger les lettres', exact: true }).click();
+    await page.waitForFunction(() => (window as any).__app?.app.dicos != null);
+    expect(await page.evaluate(() => (window as any).__app.app.sauvegarde.plumes)).toBe(37);
+    await page.getByRole('button', { name: 'Composer', exact: true }).click();
+    await expect(page.locator('.ecran.jeu svg.plateau')).toBeVisible();
+    expect(erreurs).toEqual([]);
+  });
+
+  test('chargement lent annulé : reste à l’accueil quand les lettres arrivent', async ({ page }) => {
+    let liberer!: () => void;
+    const attente = new Promise<void>((res) => { liberer = res; });
+    await page.route(/\/assets\/(mots|courants)-.*\.js$/, async (r) => {
+      await attente;
+      await r.continue();
+    });
+    await page.goto('/?robot&sansworker');
+    await page.getByRole('button', { name: 'Composer', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: 'Préparation des lettres' })).toBeVisible();
+    await page.getByRole('button', { name: 'Revenir à l’accueil', exact: true }).click();
+    liberer();
+    await page.waitForFunction(() => (window as any).__app?.app.dicos != null);
+    await expect(page.locator('.chargement')).toHaveCount(0);
+    await expect(page.locator('.ecran.jeu')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Composer', exact: true }).click();
+    await expect(page.locator('.ecran.jeu svg.plateau')).toBeVisible();
+  });
 });
