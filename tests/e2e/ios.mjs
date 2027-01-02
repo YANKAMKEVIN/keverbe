@@ -16,7 +16,7 @@ const UP = JSON.parse(readFileSync(`${ROOT}capacitor.config.json`, 'utf8')).appI
 const OUT = process.env.SMOKE_SHOTS || 'tests/e2e/out';
 mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const simctl = (...a) => execFileSync('xcrun', ['simctl', ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024, timeout: a[0] === 'bootstatus' ? 300000 : 60000 });
+const simctl = (...a) => execFileSync('xcrun', ['simctl', ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024, timeout: ['bootstatus', 'install'].includes(a[0]) ? 300000 : 60000 });
 const fails = [];
 const check = (ok, msg) => { console.log(`${ok ? 'OK   ' : 'ÉCHEC'} ${msg}`); if (!ok) fails.push(msg); return ok; };
 
